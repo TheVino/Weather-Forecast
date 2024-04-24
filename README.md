@@ -10,35 +10,19 @@ Hi! This code can check the Weather and Forecast of any city, in a very simplist
 
 ## Main code has 3 functions
 
-```
-def  fullPrint(*): # to print every detail from the API
+![](https://imgur.com/6KcDCr7.png)
 
-def  printDescription(*): # to print only the weather description
-
-def  printTemperature(*): # to print only the temperature
-```
-
-### Hard coded - where you need to inform the city and ==YOUR== API
+### Hard coded - where you need to inform the city and **YOUR** API
 So just replace these *API* key and *city* _(by input)_.
-```
-API_Key = '************'
-
-city = input("Enter the city you want to check the Waeather and Forecast: ")
-```
+![](https://imgur.com/6BDNN4u.png)
 
 
 > **Tip:** you will need to access the Open Weather Website to login and request an API key, which will be provided under 10m.
 
 
-## Testing ! 👨‍💻
-```
-def  fullPrint(*): # to print every detail from the API
+## Testing! 👨‍💻
 
-def  printDescription(*): # to print only the weather description
-
-def  printTemperature(*): # to print only the temperature
-```
-**Returns**: 
+**Returns**: <br>
 ![WeatherResult](https://i.imgur.com/iQT5Q7p.png)
 -------------
 
