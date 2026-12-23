@@ -1,3 +1,4 @@
+mod desktop;
 mod position;
 
 use tauri::{
@@ -78,6 +79,7 @@ pub fn run() {
       }
 
       keep_widget_on_screen(app.handle());
+      desktop::start(app.handle().clone());
 
       let refresh = MenuItem::with_id(app, "refresh", "Atualizar agora", true, None::<&str>)?;
       let city = MenuItem::with_id(app, "city", "Trocar cidade", true, None::<&str>)?;
