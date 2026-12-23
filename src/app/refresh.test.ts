@@ -5,7 +5,7 @@ import type { City, Forecast } from '../weather/types';
 
 const MIN = 60_000;
 const city: City = { name: 'X', region: 'Y', country: 'Z', lat: 1, lon: 2 };
-const fc = { fetchedAt: 5 } as unknown as Forecast;
+const fc = { fetchedAt: 5, current: {}, today: {}, hours: [], days: [] } as unknown as Forecast;
 
 beforeEach(() => localStorage.clear());
 
@@ -14,6 +14,7 @@ describe('shouldRefresh', () => {
   it('refreshes when never fetched', () => expect(shouldRefresh(now, null, now)).toBe(true));
   it('waits before 15 min', () => expect(shouldRefresh(now, now - 14 * MIN, now - MIN)).toBe(false));
   it('refreshes at 15 min', () => expect(shouldRefresh(now, now - 15 * MIN, now - MIN)).toBe(true));
+  it('refreshes when the clock moved backwards', () => expect(shouldRefresh(now, now + MIN, now - MIN)).toBe(true));
   it('detects wake gap', () => expect(shouldRefresh(now, now - 5 * MIN, now - 3 * MIN)).toBe(true));
 });
 

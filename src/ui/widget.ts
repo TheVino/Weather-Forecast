@@ -12,7 +12,7 @@ import { loadCache } from '../store/cache';
 import { CMD_OPEN_SETTINGS, CMD_SYNC_LOCK, EVT_CITY_CHANGED, EVT_LOCK_TOGGLED, EVT_REFRESH } from '../events';
 import { renderWidget } from './render';
 
-const call = (cmd: string, args?: Record<string, unknown>) => invoke(cmd, args).catch(() => {}); // Rust side lands in Task 8
+const call = (cmd: string, args?: Record<string, unknown>) => invoke(cmd, args).catch(() => {}); // best effort: the UI works without the Rust side
 
 const panel = document.createElement('div');
 panel.className = 'wf-panel';
@@ -61,14 +61,13 @@ async function tick(force = false): Promise<void> {
 
 function setLocked(locked: boolean): void {
   if (locked) panel.removeAttribute('data-tauri-drag-region');
-  else panel.setAttribute('data-tauri-drag-region', '');
+  else panel.setAttribute('data-tauri-drag-region', 'deep'); // bare attribute is self-only: children would not drag
 }
 
 setLocked(loadLock());
 call(CMD_SYNC_LOCK, { locked: loadLock() });
 if (!city) call(CMD_OPEN_SETTINGS);
-paint();
-void tick(true);
+// Loop and listeners come first: a throwing first paint must not leave the widget dead.
 setInterval(() => void tick(), TICK_MS);
 
 window.addEventListener('online', () => void tick(true));
@@ -93,3 +92,6 @@ void listen<boolean>(EVT_LOCK_TOGGLED, e => {
   saveLock(e.payload);
   setLocked(e.payload);
 });
+
+try { paint(); } catch (e) { console.error('first paint failed', e); }
+void tick(true);
