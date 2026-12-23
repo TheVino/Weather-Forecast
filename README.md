@@ -111,3 +111,7 @@ demo.html     standalone mascot demo
 ```
 
 Tests live next to the code they cover (`*.test.ts`), plus Rust unit tests in `src-tauri/src`. CI runs both on every push; pushing a `v*` tag builds the installer and attaches it to a draft GitHub Release.
+
+## License
+
+[MIT](LICENSE). Weather data from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
