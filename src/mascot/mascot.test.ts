@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Scheduler } from './scheduler';
 import { createMascot } from './mascot';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync('src/mascot/mascot.css', 'utf8') // vitest runs from the repo root;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -75,6 +78,29 @@ describe('createMascot', () => {
     expect(host.querySelector('svg')).toBeNull();
     m.setMood('noite');
     expect(host.querySelector('svg')).not.toBeNull();
+    m.stop();
+  });
+
+  it('no looping CSS animation: a visible loop repaints every frame (~0.5 core in WebView2)', () => {
+    expect(css).toContain('.eyes'); // guard: the raw import really loaded the file
+    expect(css).not.toMatch(/infinite/);
+  });
+
+  it('the body floats now and then, one run at a time, never on a loop', () => {
+    const animate = vi.fn(() => ({ onfinish: null }));
+    (Element.prototype as any).animate = animate;
+    const host = document.createElement('div');
+    const m = createMascot(host);
+    m.setMood('nublado');
+    const body = host.querySelector('.body');
+    const floats = () => animate.mock.contexts.filter(c => c === body).length;
+    vi.advanceTimersByTime(7000);
+    expect(floats()).toBe(0); // first float waits at least 8 s
+    vi.advanceTimersByTime(60000);
+    expect(floats()).toBeGreaterThanOrEqual(3);
+    for (const call of animate.mock.calls.filter((_, i) => animate.mock.contexts[i] === body)) {
+      expect((call as unknown[])[1]).not.toMatchObject({ iterations: Infinity });
+    }
     m.stop();
   });
 
