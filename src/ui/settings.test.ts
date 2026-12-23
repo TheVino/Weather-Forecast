@@ -1,0 +1,27 @@
+import { describe, it, expect, vi } from 'vitest'
+import { renderResults } from './results'
+import type { City } from '../weather/types'
+
+const c = (name: string): City => ({ name, region: 'Região', country: 'País', lat: 1, lon: 2 })
+
+describe('renderResults', () => {
+  it('renders results as text', () => {
+    const list = document.createElement('ul')
+    renderResults(list, [c('<b>x</b>')], () => {})
+    expect(list.querySelector('b')).toBeNull()
+    expect(list.querySelector('button')!.textContent).toBe('<b>x</b>, Região, País')
+  })
+  it('click picks city', () => {
+    const list = document.createElement('ul')
+    const onPick = vi.fn()
+    const cities = [c('A'), c('B')]
+    renderResults(list, cities, onPick)
+    list.querySelectorAll('button')[1].click()
+    expect(onPick).toHaveBeenCalledWith(cities[1])
+  })
+  it('empty shows message', () => {
+    const list = document.createElement('ul')
+    renderResults(list, [], () => {})
+    expect(list.textContent).toBe('Nenhuma cidade encontrada')
+  })
+})
