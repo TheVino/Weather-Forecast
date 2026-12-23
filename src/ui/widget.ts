@@ -1,1 +1,100 @@
-export {}
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import '../mascot/mascot.css';
+import './widget.css';
+import { createMascot } from '../mascot/mascot';
+import { moodFor } from '../weather/codes';
+import type { City, Forecast, Mood } from '../weather/types';
+import { TICK_MS, loadForecast, shouldRefresh } from '../app/refresh';
+import { loadLock, loadCity, saveLock } from '../store/settings';
+import { loadCache } from '../store/cache';
+import { CMD_OPEN_SETTINGS, CMD_SYNC_LOCK, EVT_CITY_CHANGED, EVT_LOCK_TOGGLED, EVT_REFRESH } from '../events';
+import { renderWidget } from './render';
+
+const call = (cmd: string, args?: Record<string, unknown>) => invoke(cmd, args).catch(() => {}); // Rust side lands in Task 8
+
+const panel = document.createElement('div');
+panel.className = 'wf-panel';
+const host = document.createElement('div');
+host.id = 'mascot';
+host.className = 'wf-mascot';
+const content = document.createElement('div');
+content.className = 'wf-content';
+panel.append(host, content);
+document.getElementById('app')!.appendChild(panel);
+
+const mascot = createMascot(host);
+let city: City | null = loadCity();
+let forecast: Forecast | null = city ? loadCache(city) : null;
+let stale = false;
+let lastFetchAt: number | null = forecast?.fetchedAt ?? null;
+let lastTickAt = Date.now();
+let lastMood: Mood | null = null;
+let loading = false;
+
+function paint(): void {
+  renderWidget(content, { city, forecast, stale, now: Date.now() });
+  if (forecast) {
+    lastMood = moodFor(forecast.current.code, forecast.current.isDay);
+    mascot.setMood(lastMood);
+  }
+}
+
+async function refresh(): Promise<void> {
+  if (!city || loading) return;
+  loading = true;
+  const target = city;
+  try {
+    const r = await loadForecast(target);
+    if (target !== city) return; // city changed while fetching
+    forecast = r.forecast;
+    stale = r.stale;
+    if (!r.stale) lastFetchAt = Date.now();
+    paint();
+  } finally {
+    loading = false;
+  }
+}
+
+async function tick(force = false): Promise<void> {
+  const now = Date.now();
+  const due = force || shouldRefresh(now, lastFetchAt, lastTickAt);
+  lastTickAt = now;
+  if (due) await refresh();
+  else paint(); // keeps the updated label fresh
+}
+
+function setLocked(locked: boolean): void {
+  if (locked) panel.removeAttribute('data-tauri-drag-region');
+  else panel.setAttribute('data-tauri-drag-region', '');
+}
+
+setLocked(loadLock());
+call(CMD_SYNC_LOCK, { locked: loadLock() });
+if (!city) call(CMD_OPEN_SETTINGS);
+paint();
+void tick(true);
+setInterval(() => void tick(), TICK_MS);
+
+window.addEventListener('online', () => void tick(true));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) mascot.stop();
+  else {
+    if (lastMood) mascot.setMood(lastMood);
+    void tick();
+  }
+});
+
+void listen(EVT_REFRESH, () => void tick(true));
+void listen(EVT_CITY_CHANGED, () => {
+  city = loadCity();
+  forecast = city ? loadCache(city) : null;
+  stale = false;
+  lastFetchAt = null;
+  paint();
+  void tick(true);
+});
+void listen<boolean>(EVT_LOCK_TOGGLED, e => {
+  saveLock(e.payload);
+  setLocked(e.payload);
+});
