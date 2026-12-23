@@ -18,6 +18,7 @@ struct AppMenu(Menu<Wry>);
 /// Callers must not be a sync command or a menu handler: window creation can deadlock there.
 fn show_settings(app: &AppHandle) {
   if let Some(w) = app.get_webview_window("settings") {
+    let _ = w.unminimize(); // show() alone leaves a minimized window in the taskbar
     let _ = w.show();
     let _ = w.set_focus();
     return;
