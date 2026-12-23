@@ -25,6 +25,12 @@ describe('store', () => {
     expect(loadCache(city)).toEqual(fc);
     expect(loadCache(other)).toBeNull();
   });
+  it('rejects a cached forecast with the wrong shape', () => {
+    for (const forecast of [{}, { ...fc, current: undefined }, { ...fc, hours: 'x' }, { ...fc, days: null }]) {
+      localStorage.setItem('wf.cache', JSON.stringify({ key: `${city.lat},${city.lon}`, forecast }));
+      expect(loadCache(city)).toBeNull();
+    }
+  });
   it('reads corrupt JSON as defaults', () => {
     localStorage.setItem('wf.city', '{garbage');
     localStorage.setItem('wf.lock', '{garbage');

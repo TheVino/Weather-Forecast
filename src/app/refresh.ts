@@ -7,13 +7,14 @@ export const TICK_MS = 60_000;
 
 export function shouldRefresh(now: number, lastFetchAt: number | null, lastTickAt: number): boolean {
   if (lastFetchAt === null) return true;
+  if (now < lastFetchAt) return true; // clock moved backwards
   if (now - lastTickAt > 2 * TICK_MS) return true; // wake from sleep
   return now - lastFetchAt >= REFRESH_MS;
 }
 
 export async function loadForecast(
   city: City,
-  deps: { fetchForecast?: (c: City) => Promise<Forecast>; now?: () => number } = {},
+  deps: { fetchForecast?: (c: City) => Promise<Forecast> } = {},
 ): Promise<{ forecast: Forecast | null; stale: boolean }> {
   const fetchFc = deps.fetchForecast ?? realFetch;
   try {
