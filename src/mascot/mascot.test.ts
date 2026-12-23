@@ -52,6 +52,19 @@ describe('createMascot', () => {
     m.stop();
   });
 
+  it('ids are unique across mascots', () => {
+    const a = document.createElement('div'), b = document.createElement('div');
+    document.body.append(a, b);
+    const ma = createMascot(a), mb = createMascot(b);
+    ma.setMood('sol');
+    mb.setMood('chuva');
+    mb.setMood('noite'); // mid cross-fade: two layers alive
+    const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    ma.stop(); mb.stop(); a.remove(); b.remove();
+  });
+
   it('stop clears timers and DOM', () => {
     const host = document.createElement('div');
     const m = createMascot(host);
