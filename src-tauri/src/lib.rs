@@ -10,6 +10,8 @@ use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_window_state::StateFlags;
 
 struct LockItem(CheckMenuItem<Wry>);
+/// The tray menu, reused as the widget's right-click menu so check marks never diverge.
+struct AppMenu(Menu<Wry>);
 
 /// The settings window is not created at startup (a hidden window still costs a whole
 /// WebView2 renderer). Build it from its config on demand, or focus the existing one.
@@ -37,6 +39,13 @@ fn sync_lock(locked: bool, item: State<LockItem>) {
 #[tauri::command]
 async fn open_settings(app: AppHandle) {
   show_settings(&app);
+}
+
+#[tauri::command]
+async fn show_menu(window: tauri::Window, app: AppHandle) {
+  if let Some(menu) = app.try_state::<AppMenu>() {
+    let _ = window.popup_menu(&menu.0);
+  }
 }
 
 fn keep_widget_on_screen(app: &AppHandle) {
@@ -71,7 +80,7 @@ pub fn run() {
         .with_denylist(&["settings"])
         .build(),
     )
-    .invoke_handler(tauri::generate_handler![sync_lock, open_settings])
+    .invoke_handler(tauri::generate_handler![sync_lock, open_settings, show_menu])
     .on_window_event(|window, event| {
       // Alt+F4 / Alt+Space Close must not destroy the widget. Quit uses app.exit(0), which skips this.
       if window.label() == "widget" {
@@ -101,36 +110,39 @@ pub fn run() {
       let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
       let menu = Menu::with_items(app, &[&refresh, &city, &lock, &autostart, &sep, &quit])?;
       app.manage(LockItem(lock.clone()));
+      app.manage(AppMenu(menu.clone()));
 
-      let (lock_c, auto_c) = (lock.clone(), autostart.clone());
       TrayIconBuilder::new()
         .icon(app.default_window_icon().expect("default icon").clone())
         .tooltip("Weather Forecast")
         .menu(&menu)
-        .on_menu_event(move |app, ev| match ev.id().as_ref() {
-          "refresh" => {
-            let _ = app.emit("refresh-now", ());
-          }
-          "city" => {
-            let app = app.clone();
-            tauri::async_runtime::spawn(async move { show_settings(&app) });
-          }
-          "lock" => {
-            let _ = app.emit("lock-toggled", lock_c.is_checked().unwrap_or(false));
-          }
-          "autostart" => {
-            let al = app.autolaunch();
-            let res = if auto_c.is_checked().unwrap_or(false) { al.enable() } else { al.disable() };
-            if let Err(e) = res {
-              log::warn!("autostart change failed: {e}");
-              // The menu already toggled itself: put the check mark back in sync with reality.
-              let _ = auto_c.set_checked(al.is_enabled().unwrap_or(false));
-            }
-          }
-          "quit" => app.exit(0),
-          _ => {}
-        })
         .build(app)?;
+
+      // App-wide handler: serves both the tray and the widget's right-click popup.
+      let (lock_c, auto_c) = (lock.clone(), autostart.clone());
+      app.on_menu_event(move |app, ev| match ev.id().as_ref() {
+        "refresh" => {
+          let _ = app.emit("refresh-now", ());
+        }
+        "city" => {
+          let app = app.clone();
+          tauri::async_runtime::spawn(async move { show_settings(&app) });
+        }
+        "lock" => {
+          let _ = app.emit("lock-toggled", lock_c.is_checked().unwrap_or(false));
+        }
+        "autostart" => {
+          let al = app.autolaunch();
+          let res = if auto_c.is_checked().unwrap_or(false) { al.enable() } else { al.disable() };
+          if let Err(e) = res {
+            log::warn!("autostart change failed: {e}");
+            // The menu already toggled itself: put the check mark back in sync with reality.
+            let _ = auto_c.set_checked(al.is_enabled().unwrap_or(false));
+          }
+        }
+        "quit" => app.exit(0),
+        _ => {}
+      });
       Ok(())
     })
     .run(tauri::generate_context!())
