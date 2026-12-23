@@ -38,6 +38,26 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
     a.onfinish = () => { anims.delete(a); el.remove(); };
   };
 
+  // One-shot moves at random moments, never CSS loops: a looping animation repaints the
+  // window every frame while it is visible (about half a CPU core in WebView2).
+  const once = (el: Element | null, frames: Keyframe[], duration: number) => {
+    if (!el || typeof el.animate !== 'function') return;
+    const a = el.animate(frames, { duration, easing: 'ease-in-out' });
+    anims.add(a);
+    a.onfinish = () => anims.delete(a);
+  };
+  const body = svg.querySelector('.body'), shadow = svg.querySelector('.shadow');
+  sched.every(8000, 20000, () => {
+    const d = rand(2800, 3600);
+    once(body, [{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], d);
+    once(shadow, [{ transform: 'scaleX(1)', opacity: .18 }, { transform: 'scaleX(.85)', opacity: .11 }, { transform: 'scaleX(1)', opacity: .18 }], d);
+  });
+  const glow = svg.querySelector('.glow'), rays = svg.querySelector<SVGGElement>('.rays');
+  if (glow) sched.every(6000, 16000, () =>
+    once(glow, [{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.12)', opacity: .6 }, { transform: 'scale(1)', opacity: .9 }], rand(2500, 4000)));
+  let turn = 0;
+  if (rays) sched.every(7000, 18000, () => { rays.style.transform = `rotate(${(turn += rand(20, 50)).toFixed(1)}deg)`; });
+
   const blink = () => {
     if (busy) return;
     setLids(.08);
@@ -142,7 +162,6 @@ export function createMascot(host: HTMLElement): Mascot {
       const tpl = document.createElement('template');
       tpl.innerHTML = svgFor(next, uid).trim(); // trusted constant SVG
       const svg = tpl.content.firstElementChild as SVGSVGElement;
-      svg.style.setProperty('--d', `${rand(2.8, 3.6).toFixed(2)}s`);
       if (old) svg.style.opacity = '0';
       host.appendChild(svg);
       const layer: Layer = { svg, dispose: behave(svg, next, new Scheduler()) };
