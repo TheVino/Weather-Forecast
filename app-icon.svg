@@ -1,0 +1,60 @@
+
+    <svg viewBox="0 -5 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="g-i" gradientUnits="userSpaceOnUse" cx="46" cy="26" r="68" fx="44" fy="24">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fdf7ee"/><stop offset="1" stop-color="#e4d3bd"/>
+        </radialGradient>
+        <radialGradient id="eg-i" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0b1220"/></radialGradient>
+        <radialGradient id="mg-i" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#7f1d3a"/><stop offset="1" stop-color="#2a0f18"/></radialGradient>
+        <radialGradient id="sun-i"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+        <radialGradient id="glow-i"><stop offset="0" stop-color="#fde047" stop-opacity=".55"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+      </defs>
+      
+      <circle class="glow" cx="94" cy="26" r="24" fill="url(#glow-i)"/>
+      <g class="rays" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+        <line x1="110" y1="26" x2="115" y2="26"/><line x1="105.31370849898477" y1="37.31370849898476" x2="108.8492424049175" y2="40.8492424049175"/><line x1="94" y1="42" x2="94" y2="47"/><line x1="82.68629150101523" y1="37.31370849898476" x2="79.1507575950825" y2="40.8492424049175"/><line x1="78" y1="26.000000000000004" x2="73" y2="26.000000000000004"/><line x1="82.68629150101523" y1="14.68629150101524" x2="79.1507575950825" y2="11.150757595082503"/><line x1="94" y1="10" x2="94" y2="5"/><line x1="105.31370849898475" y1="14.686291501015237" x2="108.84924240491749" y2="11.1507575950825"/>
+      </g>
+      <circle cx="94" cy="26" r="12" fill="url(#sun-i)"/>
+      <g class="rain"></g>
+      <ellipse class="shadow" cx="60" cy="102" rx="30" ry="4" fill="#0f172a"/>
+      <g class="body">
+        <g fill="url(#g-i)">
+          <circle cx="38" cy="60" r="18"/><circle cx="60" cy="46" r="24"/><circle cx="83" cy="58" r="17"/>
+          <rect x="36" y="52" width="49" height="26" rx="12"/>
+        </g>
+        <ellipse cx="49" cy="32" rx="9" ry="4" fill="#fff" opacity=".75" transform="rotate(-28 49 32)"/>
+        <ellipse cx="30" cy="54" rx="4" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-40 30 54)"/>
+        <g class="face">
+          <ellipse cx="45" cy="66" rx="4.2" ry="2.5" fill="#fb7185" opacity=".35"/><ellipse cx="75" cy="66" rx="4.2" ry="2.5" fill="#fb7185" opacity=".35"/>
+          <path d="M48 48.5 Q52.5 45.6 57 47.6 M63 47.6 Q67.5 45.6 72 48.5" stroke="#334155" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <g class="mouth">
+      <clipPath id="mc-i"><path d="M55.2 66.6 Q60 67.6 64.8 66.6 Q64.2 71.6 60 71.6 Q55.8 71.6 55.2 66.6Z"/></clipPath>
+      <path d="M55.2 66.6 Q60 67.6 64.8 66.6 Q64.2 71.6 60 71.6 Q55.8 71.6 55.2 66.6Z" fill="url(#mg-i)"/>
+      <ellipse cx="60" cy="71.4" rx="2.6" ry="1.5" fill="#f472b6" clip-path="url(#mc-i)"/>
+      <path d="M56.2 67.1 Q60 67.9 63.8 67.1" stroke="#fff" stroke-width=".5" opacity=".5" fill="none"/></g>
+          
+        </g>
+        <g class="tears"></g>
+        <g class="eyes">
+      <g class="eye">
+        <clipPath id="ec-i-L"><ellipse cx="52.5" cy="58" rx="4.6" ry="5.8"/></clipPath>
+        <g class="open">
+          <ellipse cx="52.5" cy="58" rx="4.4" ry="5.6" fill="url(#eg-i)"/>
+          <circle cx="54" cy="55.9" r="1.6" fill="#fff"/>
+          <circle cx="51.2" cy="60.2" r=".75" fill="#fff" opacity=".85"/>
+          
+        </g>
+        <path class="joy" d="M48.1 59.2 Q52.5 52.5 56.9 59.2 Q52.5 55.4 48.1 59.2Z" fill="#1e293b"/>
+      </g>
+      <g class="eye">
+        <clipPath id="ec-i-R"><ellipse cx="67.5" cy="58" rx="4.6" ry="5.8"/></clipPath>
+        <g class="open">
+          <ellipse cx="67.5" cy="58" rx="4.4" ry="5.6" fill="url(#eg-i)"/>
+          <circle cx="69" cy="55.9" r="1.6" fill="#fff"/>
+          <circle cx="66.2" cy="60.2" r=".75" fill="#fff" opacity=".85"/>
+          
+        </g>
+        <path class="joy" d="M63.1 59.2 Q67.5 52.5 71.9 59.2 Q67.5 55.4 63.1 59.2Z" fill="#1e293b"/>
+      </g></g>
+      </g>
+    </svg>
