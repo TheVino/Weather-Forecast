@@ -77,4 +77,21 @@ describe('createMascot', () => {
     expect(host.querySelector('svg')).not.toBeNull();
     m.stop();
   });
+
+  it('eyes follow the cursor anywhere in the document and stop after stop()', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const m = createMascot(host);
+    m.setMood('sol');
+    const eyes = host.querySelector<SVGGElement>('.eyes')!;
+    document.body.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 300, clientY: 10 }));
+    expect(eyes.style.transform).not.toBe('');
+    document.documentElement.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(eyes.style.transform).toBe('translate(0px)');
+    m.stop();
+    eyes.style.transform = '';
+    document.body.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 300, clientY: 10 }));
+    expect(eyes.style.transform).toBe('');
+    host.remove();
+  });
 });
