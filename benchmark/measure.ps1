@@ -20,7 +20,7 @@ for ($attempt = 1; $attempt -le 3; $attempt++) {
         if ($wait -gt 0) { Start-Sleep -Milliseconds $wait }
         $m = Get-TreeMem $p.Id
     } finally { Stop-Tree $p.Id; Start-Sleep -Seconds 3 }  # let the OS reap the tree
-    if ($m.WebViewCount -ge 1) { "start_ms=$startMs private_mb=$($m.PrivateMB) workingset_sum_mb=$($m.WorkingSetMB) webview_procs=$($m.WebViewCount)"; return }
+    if ($m.WebViewCount -ge 1) { "start_ms=$startMs private_mb=$($m.PrivateMB) workingset_sum_mb=$($m.WorkingSetMB) webview_procs=$($m.WebViewCount)"; "  per_process_private_mb: $($m.Breakdown)"; return }
     Write-Warning "attempt ${attempt}: no msedgewebview2.exe in tree, discarded"
 }
 throw "No valid run after 3 attempts"

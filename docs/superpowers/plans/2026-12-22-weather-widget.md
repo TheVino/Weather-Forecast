@@ -27,7 +27,7 @@ The approved mascot reference is
 - Units: °C, km/h, 24h clock (`15h`).
 - Refresh every 15 minutes. Offline: keep showing the cached forecast, never a blank widget.
 - Widget window: frameless, transparent, always-on-bottom, no taskbar entry, fixed logical size ~360×300 (tune to the layout; record the final value in `tauri.conf.json`).
-- Resource gate: idle RAM under ~80 MB and CPU near 0% after 1 h idle (see Task 10 for how it is measured).
+- Resource gate: idle RAM under 100 MB (was ~80 MB; raised by the owner on 2026-12-23) and CPU near 0% after 1 h idle (see Task 10 for how it is measured).
 - Data from the network (city names, API strings) goes into the DOM via `textContent` only. `innerHTML` is for trusted constant SVG only.
 - Mascot behaviour is random (scheduler with random delays). Only the body bob and the sun rays may loop.
 - Do not add a UI framework, a state library or a date library.
@@ -376,7 +376,7 @@ This is OS behaviour, so the checks are manual. The spec's decision: restore aut
   ```
 - [ ] **Step 2: `measure.ps1 -Exe <path>`.** Start the exe and record the time until `MainWindowHandle -ne 0` (cold start). After 60 s, sum `WorkingSet64` **over the whole process tree**: find children recursively via `Get-CimInstance Win32_Process` `ParentProcessId`. The tree includes the `msedgewebview2.exe` processes, where most of the RAM lives for both stacks. Print start ms and tree MB, then stop the tree.
 - [ ] **Step 3: Measure.** Run `npm run tauri build`. Measure the Tauri NSIS installer size against the PyInstaller exe size, and run `measure.ps1` 3 times on each (installed Tauri app vs `benchmark/dist/app.exe`). Write a table of medians in `RESULTS.md`, with the machine, the date and the method. Be honest: the Tauri app shows the full widget while Python shows only the demo page, so the comparison favours Python.
-- [ ] **Step 4: Acceptance gate.** Leave the installed Tauri app idle for 1 h, then measure the tree RAM and the CPU in Task Manager. Pass: under ~80 MB and about 0% CPU. If the WebView2 child processes alone exceed 80 MB (a platform floor, not our code), stop and report the numbers to the owner instead of tuning further. If our own process is the cause, fix it before release.
+- [ ] **Step 4: Acceptance gate.** Leave the installed Tauri app idle for 1 h, then measure the tree RAM and the CPU in Task Manager. Pass: under 100 MB and about 0% CPU. If the WebView2 child processes alone exceed 100 MB (a platform floor, not our code), stop and report the numbers to the owner instead of tuning further. If our own process is the cause, fix it before release.
 - [ ] **Step 5: Sleep check.** Put the PC to sleep for at least 20 min, then wake it. Within about 1 min the widget refreshes ("atualizado agora") and the mascot is animating.
 - [ ] **Step 6: Commit** `docs: add Tauri vs Python benchmark and results`.
 

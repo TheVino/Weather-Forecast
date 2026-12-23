@@ -56,21 +56,20 @@ A stability and footprint requirement drove the choice: the widget must not free
 | Python + pywebview | Familiar language, reuses the HTML mascot. Desktop pinning and tray need manual Win32 work; PyInstaller executables are often flagged by antivirus, which is a poor fit for a downloadable release. | Rejected |
 | Electron | Easiest JavaScript-only development, but a much larger memory and installer footprint. | Rejected |
 
-For a Python baseline, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that shows the mascot demo page (`demo.html`) in a 360x300 frameless window, bundled with PyInstaller. Both builds use the WebView2 runtime. Median of 3 validated runs on one machine (Intel Core i9-9900K, Windows 11, WebView2 159.0.4402.78):
+For a like-for-like comparison, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that loads the same built widget page with the same city, bundled with PyInstaller. Both use the WebView2 runtime, so only the host shell differs. Median of 3 validated runs on one machine (Intel Core i9-9900K, Windows 11, WebView2 159.0.4402.78):
 
 | Metric | Tauri (release exe) | Python (PyInstaller onefile) |
 |---|---|---|
-| Cold start (until a window exists in the process tree) | 525 ms | 2071 ms |
-| Idle RAM, private working set (headline) | 88.0 MB | 212.1 MB |
-| Idle RAM, summed working set (secondary) | 414.4 MB | 533.6 MB |
-| Package size | 1.96 MiB (NSIS installer) | 12.5 MiB (single exe) |
+| Cold start (until a window exists in the process tree) | 366 ms | 1385 ms |
+| Idle RAM at 60 s, private working set (headline) | 93.8 MB | 146.6 MB |
+| Idle RAM at 60 s, summed working set (secondary) | 377.9 MB | 471.1 MB |
+| Package size | 1.98 MiB (NSIS installer) | 12.5 MiB (single exe) |
 
-Method: `benchmark/measure.ps1` starts the executable, polls its process tree (including the WebView2 child processes) until a window exists, and at 60 seconds reads the private working set of every process in the tree, which is the figure Task Manager shows as Memory. The summed working set counts shared pages once per process, so it overstates real memory and is listed for reference only.
+Where the difference comes from: WebView2 costs about 90 MB in both apps, and that is the floor for any WebView-based widget. The host process is 4 MB for the Rust shell and about 50 MB for the Python interpreter.
 
-Caveats:
+After one hour idle, the Tauri widget sat at 54.6 MB of private memory (WebView2 trims idle memory) and 0.74% CPU of the machine. The CPU figure came down from 4.63% once the mascot stopped looping its animations; see [docs/performance.md](docs/performance.md).
 
-- The two runs show different pages, so they are not a like-for-like comparison. The Tauri runs had no city configured (no data fetch, no mascot, settings window open), while the Python window rendered four animated mascots. The numbers will be re-measured with a city configured.
-- Single machine, single day, n=3. Cold start varies by about 3x between sessions, so treat the millisecond values as indicative.
+Method: `benchmark/measure.ps1` starts the executable, polls its process tree (including the WebView2 child processes) until a window exists, and at 60 seconds reads the private working set of every process in the tree, which is the figure Task Manager shows as Memory. The summed working set counts shared pages once per process, so it overstates real memory and is listed for reference only. Single machine, single day, n=3; cold start varies between sessions, so treat the millisecond values as indicative.
 
 Full method, raw runs, caveats and reproduction steps: [benchmark/RESULTS.md](benchmark/RESULTS.md).
 
