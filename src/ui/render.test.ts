@@ -62,6 +62,12 @@ describe('renderWidget', () => {
     expect(render({ forecast: null }).textContent).toContain('Sem conexão. Tentando de novo...');
   });
 
+  it('meta lines wrap only at the separators', () => {
+    for (const m of render().querySelectorAll('.wf-meta')) {
+      for (const part of m.textContent!.split(' · ')) expect(part).not.toContain(' ');
+    }
+  });
+
   it('shows updated label', () => {
     expect(render().textContent).toContain('atualizado há 5 min');
   });

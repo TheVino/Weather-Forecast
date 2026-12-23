@@ -56,7 +56,7 @@ A stability and footprint requirement drove the choice: the widget must not free
 | Python + pywebview | Familiar language, reuses the HTML mascot. Desktop pinning and tray need manual Win32 work; PyInstaller executables are often flagged by antivirus, which is a poor fit for a downloadable release. | Rejected |
 | Electron | Easiest JavaScript-only development, but a much larger memory and installer footprint. | Rejected |
 
-To compare Tauri and Python on equal terms, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that shows the same mascot page (`demo.html`) in a 360x300 frameless window, bundled with PyInstaller. Both builds use the WebView2 runtime. Median of 3 validated runs on one machine (Intel Core i9-9900K, Windows 11, WebView2 159.0.4402.78):
+For a Python baseline, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that shows the mascot demo page (`demo.html`) in a 360x300 frameless window, bundled with PyInstaller. Both builds use the WebView2 runtime. Median of 3 validated runs on one machine (Intel Core i9-9900K, Windows 11, WebView2 159.0.4402.78):
 
 | Metric | Tauri (release exe) | Python (PyInstaller onefile) |
 |---|---|---|

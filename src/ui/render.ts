@@ -18,6 +18,9 @@ function icon(parent: Element, svg: string): void {
   s.innerHTML = svg; // trusted constant markup from icons.ts
 }
 
+// Non-breaking spaces inside each part: a narrow column wraps at " · ", never between "18" and "km/h".
+const meta = (...parts: string[]) => parts.map(p => p.replace(/ /g, '\u00a0')).join(' · ');
+
 function message(root: HTMLElement, text: string): void {
   el('div', 'wf-msg', text, root);
 }
@@ -32,8 +35,8 @@ export function renderWidget(root: HTMLElement, { city, forecast: f, stale, now 
   el('div', 'wf-temp', tempLabel(c.temp), info);
   el('div', 'wf-desc', describe(c.code), info);
   el('div', 'wf-city', city.name, info);
-  el('div', 'wf-meta', `Sensação ${tempLabel(c.feelsLike)} · Umidade ${c.humidity}% · Vento ${Math.round(c.wind)} km/h`, info);
-  el('div', 'wf-meta', `Máx ${tempLabel(f.today.max)} Mín ${tempLabel(f.today.min)} · Chuva ${rainLabel(f.today.rainChance)}`, info);
+  el('div', 'wf-meta', meta(`Sensação ${tempLabel(c.feelsLike)}`, `Umidade ${c.humidity}%`, `Vento ${Math.round(c.wind)} km/h`), info);
+  el('div', 'wf-meta', meta(`Máx ${tempLabel(f.today.max)} Mín ${tempLabel(f.today.min)}`, `Chuva ${rainLabel(f.today.rainChance)}`), info);
   el('div', stale ? 'wf-upd wf-stale' : 'wf-upd', relativeUpdated(f.fetchedAt, now), info);
 
   const hours = el('div', 'wf-hours', undefined, root);
