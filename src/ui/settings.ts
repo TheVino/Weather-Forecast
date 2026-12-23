@@ -30,8 +30,7 @@ input.addEventListener('input', () => {
       renderResults(list, cities, async (city) => {
         saveCity(city)
         await emit(EVT_CITY_CHANGED)
-        await getCurrentWindow().hide()
-        showCurrent()
+        await getCurrentWindow().close()
       })
     } catch {
       if (mine === seq) list.textContent = 'Sem conexão. Tente de novo.'
