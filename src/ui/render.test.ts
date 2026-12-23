@@ -34,6 +34,15 @@ describe('renderWidget', () => {
     expect(root.querySelector('.day')!.textContent).toContain('Qua');
   });
 
+  it('next days show the rain chance, null as --', () => {
+    const f = fixture();
+    f.days[0] = { ...f.days[0], rainChance: 40 };
+    f.days[1] = { ...f.days[1], rainChance: null };
+    const days = render({ forecast: f }).querySelectorAll('.day');
+    expect(days[0].querySelector('.wf-dr')!.textContent).toBe('40%');
+    expect(days[1].querySelector('.wf-dr')!.textContent).toBe('--');
+  });
+
   it('null rain renders --', () => {
     expect(render().querySelector('.hour')!.textContent).toContain('--');
   });
