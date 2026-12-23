@@ -5,6 +5,7 @@ import './widget.css';
 import { createMascot } from '../mascot/mascot';
 import { moodFor } from '../weather/codes';
 import type { City, Forecast, Mood } from '../weather/types';
+import { coalesce } from '../app/coalesce';
 import { TICK_MS, loadForecast, shouldRefresh } from '../app/refresh';
 import { loadLock, loadCity, saveLock } from '../store/settings';
 import { loadCache } from '../store/cache';
@@ -30,31 +31,25 @@ let stale = false;
 let lastFetchAt: number | null = forecast?.fetchedAt ?? null;
 let lastTickAt = Date.now();
 let lastMood: Mood | null = null;
-let loading = false;
 
 function paint(): void {
   renderWidget(content, { city, forecast, stale, now: Date.now() });
   if (forecast) {
     lastMood = moodFor(forecast.current.code, forecast.current.isDay);
-    mascot.setMood(lastMood);
+    if (!document.hidden) mascot.setMood(lastMood); // hidden: visibilitychange restores it
   }
 }
 
-async function refresh(): Promise<void> {
-  if (!city || loading) return;
-  loading = true;
+const refresh = coalesce(async () => {
+  if (!city) return;
   const target = city;
-  try {
-    const r = await loadForecast(target);
-    if (target !== city) return; // city changed while fetching
-    forecast = r.forecast;
-    stale = r.stale;
-    if (!r.stale) lastFetchAt = Date.now();
-    paint();
-  } finally {
-    loading = false;
-  }
-}
+  const r = await loadForecast(target);
+  if (target !== city) return; // city changed while fetching; a queued follow-up refetches
+  forecast = r.forecast;
+  stale = r.stale;
+  if (!r.stale) lastFetchAt = Date.now();
+  paint();
+});
 
 async function tick(force = false): Promise<void> {
   const now = Date.now();
