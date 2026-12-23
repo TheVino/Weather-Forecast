@@ -46,17 +46,23 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
     anims.add(a);
     a.onfinish = () => anims.delete(a);
   };
+  // Motion budget: ambient moves share ONE random slot every 8-18 s, so a mood with more
+  // effects (sun: float, glow, rays; night: float, stars) moves no more often than the cloud.
+  // Character beats (blink, glance, mood reactions) stay on their own timers.
   const body = svg.querySelector('.body'), shadow = svg.querySelector('.shadow');
-  sched.every(8000, 20000, () => {
+  const glow = svg.querySelector('.glow'), rays = svg.querySelector<SVGGElement>('.rays');
+  const stars = [...svg.querySelectorAll<SVGElement>('.star')];
+  let turn = 0;
+  const ambient: (() => void)[] = [() => {
     const d = rand(2800, 3600);
     once(body, [{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], d);
     once(shadow, [{ transform: 'scaleX(1)', opacity: .18 }, { transform: 'scaleX(.85)', opacity: .11 }, { transform: 'scaleX(1)', opacity: .18 }], d);
-  });
-  const glow = svg.querySelector('.glow'), rays = svg.querySelector<SVGGElement>('.rays');
-  if (glow) sched.every(6000, 16000, () =>
+  }];
+  if (glow) ambient.push(() =>
     once(glow, [{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.12)', opacity: .6 }, { transform: 'scale(1)', opacity: .9 }], rand(2500, 4000)));
-  let turn = 0;
-  if (rays) sched.every(7000, 18000, () => { rays.style.transform = `rotate(${(turn += rand(20, 50)).toFixed(1)}deg)`; });
+  if (rays) ambient.push(() => { rays.style.transform = `rotate(${(turn += rand(20, 50)).toFixed(1)}deg)`; });
+  if (stars.length) ambient.push(() => stars.forEach(s => { s.style.opacity = rand(.2, 1).toFixed(2); }));
+  sched.every(8000, 18000, () => ambient[Math.floor(Math.random() * ambient.length)]());
 
   const blink = () => {
     if (busy) return;
@@ -65,7 +71,7 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
   };
   sched.every(m.blink[0], m.blink[1], () => { blink(); if (chance(.2)) sched.later(220, 320, blink); });
 
-  sched.every(1200, 4500, () => {
+  sched.every(2500, 7000, () => { // each glance repaints for .38 s: keep them sparse
     if (hovering || busy) return;
     if (chance(.4)) return look(0, 0);
     look(rand(-m.look, m.look), rand(-1.6, 1.4));
@@ -115,7 +121,10 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
   document.documentElement.addEventListener('mouseleave', onLeave);
 
   if (m.rain) {
+    // Showers of 2-5 s with 4-12 s dry pauses: continuous drops kept the window repainting.
     const rain = q('.rain');
+    let until = 0;
+    const shower = () => { until = Date.now() + rand(2000, 5000); drop(); };
     const drop = () => {
       const l = document.createElementNS(NS, 'path');
       const x = rand(34, 86), y = rand(74, 80);
@@ -123,13 +132,11 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
       l.setAttribute('fill', '#3b82f6');
       rain.appendChild(l);
       fly(l, [{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${rand(18, 26)}px)`, opacity: 0 }], rand(450, 800));
-      sched.later(90, 380, drop);
+      if (Date.now() < until) sched.later(90, 380, drop);
+      else sched.later(4000, 12000, shower);
     };
-    drop();
+    shower();
   }
-
-  svg.querySelectorAll<SVGElement>('.star').forEach(s =>
-    sched.every(400, 2600, () => { s.style.opacity = rand(.2, 1).toFixed(2); }));
 
   return () => {
     sched.cancelAll();
