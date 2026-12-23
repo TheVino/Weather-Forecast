@@ -91,8 +91,8 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
     look(Math.max(-3.5, Math.min(3.5, x / 12)), Math.max(-2, Math.min(2, y / 14)));
   };
   const onLeave = () => { hovering = false; look(0, 0); };
-  svg.addEventListener('mousemove', onMove);
-  svg.addEventListener('mouseleave', onLeave);
+  document.addEventListener('mousemove', onMove); // eyes follow while the cursor is anywhere over the widget
+  document.documentElement.addEventListener('mouseleave', onLeave);
 
   if (m.rain) {
     const rain = q('.rain');
@@ -113,8 +113,8 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
 
   return () => {
     sched.cancelAll();
-    svg.removeEventListener('mousemove', onMove);
-    svg.removeEventListener('mouseleave', onLeave);
+    document.removeEventListener('mousemove', onMove);
+    document.documentElement.removeEventListener('mouseleave', onLeave);
     anims.forEach(a => a.cancel?.());
     anims.clear();
   };
