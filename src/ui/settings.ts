@@ -38,5 +38,10 @@ input.addEventListener('input', () => {
   }, 300)
 })
 
+// Browser menu only where it helps (copy/paste in the search box); elsewhere it offers Reload/Back.
+document.addEventListener('contextmenu', (e) => {
+  if (e.target !== input) e.preventDefault()
+})
+
 showCurrent()
 input.focus()
