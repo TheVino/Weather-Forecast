@@ -104,6 +104,46 @@ describe('createMascot', () => {
     m.stop();
   });
 
+  it('ambient moves share one budget: one every 8-18 s, whatever the mood offers', () => {
+    const animate = vi.fn(() => ({ onfinish: null }));
+    (Element.prototype as any).animate = animate;
+    for (const mood of ['sol', 'noite'] as const) {
+      animate.mockClear();
+      const host = document.createElement('div');
+      const m = createMascot(host);
+      m.setMood(mood);
+      const body = host.querySelector('.body'), glow = host.querySelector('.glow');
+      const rays = host.querySelector<SVGGElement>('.rays'), star = host.querySelector<SVGElement>('.star');
+      let moves = 0, raysWas = '', starWas = '';
+      for (let t = 0; t < 180000; t += 100) {
+        vi.advanceTimersByTime(100);
+        if (rays && rays.style.transform !== raysWas) { moves++; raysWas = rays.style.transform; }
+        if (star && star.style.opacity !== starWas) { moves++; starWas = star.style.opacity; }
+      }
+      moves += animate.mock.contexts.filter(c => c === body || c === glow).length;
+      expect(moves).toBeGreaterThanOrEqual(180 / 18 - 1);
+      expect(moves).toBeLessThanOrEqual(180 / 8);
+      m.stop();
+    }
+  });
+
+  it('rain comes in showers with dry pauses of at least 4 s', () => {
+    const host = document.createElement('div');
+    const m = createMascot(host);
+    m.setMood('chuva');
+    const rain = host.querySelector('.rain')!; // drops stay: the animate stub never finishes
+    let last = rain.childElementCount, quiet = 0, longest = 0;
+    for (let t = 0; t < 30000; t += 100) {
+      vi.advanceTimersByTime(100);
+      quiet = rain.childElementCount === last ? quiet + 100 : 0;
+      last = rain.childElementCount;
+      longest = Math.max(longest, quiet);
+    }
+    expect(last).toBeGreaterThan(5);
+    expect(longest).toBeGreaterThanOrEqual(3900);
+    m.stop();
+  });
+
   it('eyes follow the cursor anywhere in the document and stop after stop()', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
