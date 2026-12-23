@@ -51,5 +51,6 @@ export function renderWidget(root: HTMLElement, { city, forecast: f, stale, now 
     el('span', 'wf-dl', weekdayLabel(x.date), d);
     icon(d, iconSvg(iconFor(x.code, true)));
     el('span', 'wf-dt', `${tempLabel(x.max)}/${tempLabel(x.min)}`, d);
+    el('span', 'wf-dr', rainLabel(x.rainChance), d);
   }
 }
