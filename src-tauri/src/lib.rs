@@ -1,6 +1,73 @@
+mod position;
+
+use tauri::{
+  menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
+  tray::TrayIconBuilder,
+  AppHandle, Emitter, Manager, State, Wry,
+};
+use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_window_state::StateFlags;
+
+struct LockItem(CheckMenuItem<Wry>);
+
+fn show_settings(app: &AppHandle) {
+  if let Some(w) = app.get_webview_window("settings") {
+    let _ = w.show();
+    let _ = w.set_focus();
+  }
+}
+
+#[tauri::command]
+fn sync_lock(locked: bool, item: State<LockItem>) {
+  let _ = item.0.set_checked(locked);
+}
+
+#[tauri::command]
+fn open_settings(app: AppHandle) {
+  show_settings(&app);
+}
+
+fn keep_widget_on_screen(app: &AppHandle) {
+  let Some(w) = app.get_webview_window("widget") else { return };
+  let (Ok(pos), Ok(size), Ok(mons)) = (w.outer_position(), w.outer_size(), w.available_monitors()) else { return };
+  let rects: Vec<_> = mons
+    .iter()
+    .map(|m| (m.position().x, m.position().y, m.size().width, m.size().height))
+    .collect();
+  if !position::visible_on_any((pos.x, pos.y), (size.width, size.height), &rects) {
+    if let Ok(Some(primary)) = w.primary_monitor() {
+      let (p, s) = (primary.position(), primary.size());
+      let x = p.x + (s.width as i32 - size.width as i32) / 2;
+      let y = p.y + (s.height as i32 - size.height as i32) / 2;
+      let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+  }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    // single-instance must be registered first
+    .plugin(tauri_plugin_single_instance::init(|_, _, _| {}))
+    .plugin(tauri_plugin_autostart::init(
+      tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+      None,
+    ))
+    .plugin(
+      tauri_plugin_window_state::Builder::default()
+        .with_state_flags(StateFlags::POSITION)
+        .with_denylist(&["settings"])
+        .build(),
+    )
+    .invoke_handler(tauri::generate_handler![sync_lock, open_settings])
+    .on_window_event(|window, event| {
+      if window.label() == "settings" {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+          api.prevent_close();
+          let _ = window.hide();
+        }
+      }
+    })
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -9,6 +76,40 @@ pub fn run() {
             .build(),
         )?;
       }
+
+      keep_widget_on_screen(app.handle());
+
+      let refresh = MenuItem::with_id(app, "refresh", "Atualizar agora", true, None::<&str>)?;
+      let city = MenuItem::with_id(app, "city", "Trocar cidade", true, None::<&str>)?;
+      let lock = CheckMenuItem::with_id(app, "lock", "Travar posição", true, false, None::<&str>)?;
+      let enabled = app.autolaunch().is_enabled().unwrap_or(false);
+      let autostart = CheckMenuItem::with_id(app, "autostart", "Iniciar com o Windows", true, enabled, None::<&str>)?;
+      let sep = PredefinedMenuItem::separator(app)?;
+      let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
+      let menu = Menu::with_items(app, &[&refresh, &city, &lock, &autostart, &sep, &quit])?;
+      app.manage(LockItem(lock.clone()));
+
+      let (lock_c, auto_c) = (lock.clone(), autostart.clone());
+      TrayIconBuilder::new()
+        .icon(app.default_window_icon().expect("default icon").clone())
+        .tooltip("Weather Forecast")
+        .menu(&menu)
+        .on_menu_event(move |app, ev| match ev.id().as_ref() {
+          "refresh" => {
+            let _ = app.emit("refresh-now", ());
+          }
+          "city" => show_settings(app),
+          "lock" => {
+            let _ = app.emit("lock-toggled", lock_c.is_checked().unwrap_or(false));
+          }
+          "autostart" => {
+            let al = app.autolaunch();
+            let _ = if auto_c.is_checked().unwrap_or(false) { al.enable() } else { al.disable() };
+          }
+          "quit" => app.exit(0),
+          _ => {}
+        })
+        .build(app)?;
       Ok(())
     })
     .run(tauri::generate_context!())
