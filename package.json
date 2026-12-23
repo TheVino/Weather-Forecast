@@ -1,10 +1,7 @@
 {
   "name": "weatherforecast",
   "version": "1.0.0",
-  "description": "Hi! This code can check the Weather and Forecast of any city, in a very simplistic way.",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Desktop weather widget with an animated mascot (Tauri)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -17,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "module",
   "bugs": {
     "url": "https://github.com/TheVino/Weather-Forecast/issues"

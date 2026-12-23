@@ -1,7 +1,7 @@
 # Weather Widget: design
 
 Date: 2026-12-22
-Status: draft, awaiting approval (builder check done)
+Status: approved
 
 ## Intent
 
