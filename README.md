@@ -8,11 +8,11 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ## What it does
 
-- Sits on the desktop behind all other windows, without a taskbar entry. If Win+D or another action hides it, it restores itself.
+- Sits on the desktop behind all other windows, without a taskbar entry. It stays visible when you show the desktop with Win+D.
 - Shows current conditions and an hourly forecast for today, then an overview of the next days (icon, max/min, rain chance).
 - A cloud mascot ("Nuvenzinha") reflects the weather with four moods: sun, cloudy, rain and night.
 - Tray icon with: refresh now, change city, lock position, start with Windows, quit.
-- Remembers its position and the chosen city. Position is clamped back onto the primary monitor if the monitor layout changed.
+- Remembers its position and the chosen city. Position is re-centred on the primary monitor if it ends up off-screen.
 - Refreshes every 15 minutes and again after the PC wakes from sleep. When offline it keeps showing the last cached forecast with the time since the last update.
 - UI language is Portuguese (pt-BR). Units are degrees Celsius, km/h and a 24-hour clock.
 
@@ -22,7 +22,7 @@ Get the latest `Weather Forecast_x.y.z_x64-setup.exe` from the [Releases page](h
 
 The installer is not code-signed (a signing certificate costs money every year), so Windows SmartScreen may show "Windows protected your PC". Click "More info", then "Run anyway".
 
-Requires Windows 11 (WebView2 ships with it).
+Tested on Windows 11 (WebView2 ships with it). The installed executable is `weather-forecast.exe`.
 
 ## Build from source
 
@@ -69,9 +69,8 @@ Method: `benchmark/measure.ps1` starts the executable, polls its process tree (i
 
 Caveats:
 
-- The comparison favours Python: its window shows only the static `demo.html`, while the Tauri app runs the full widget (data fetch, mascot, tray, settings window). Tauri still used less RAM and started faster.
+- The two runs show different pages, so they are not a like-for-like comparison. The Tauri runs had no city configured (no data fetch, no mascot, settings window open), while the Python window rendered four animated mascots. The numbers will be re-measured with a city configured.
 - Single machine, single day, n=3. Cold start varies by about 3x between sessions, so treat the millisecond values as indicative.
-- The Tauri run had no city configured, so a widget showing forecast data may use more memory.
 
 Full method, raw runs, caveats and reproduction steps: [benchmark/RESULTS.md](benchmark/RESULTS.md).
 
