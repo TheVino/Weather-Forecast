@@ -69,4 +69,36 @@ describe('parseForecast', () => {
     const { hourly: _h, ...rest } = makeRaw({ currentTime: '2026-12-22T14:45', start: '2026-12-22T00:00', hours: 48 });
     expect(() => parseForecast(rest, 0)).toThrow('invalid forecast');
   });
+
+  const base = () => makeRaw({ currentTime: '2026-12-22T14:45', start: '2026-12-22T00:00', hours: 48 });
+
+  it('throws invalid forecast when an hourly array is missing', () => {
+    const raw = base() as any;
+    delete raw.hourly.weather_code;
+    expect(() => parseForecast(raw, 0)).toThrow('invalid forecast');
+  });
+
+  it('skips hour slot with null temperature', () => {
+    const raw = base() as any;
+    raw.hourly.temperature_2m[17] = null;
+    const f = parseForecast(raw, 0);
+    expect(f.hours.map((h) => h.time)).not.toContain('2026-12-22T17:00');
+    expect(f.hours.map((h) => h.time)).toContain('2026-12-22T15:00');
+    expect(f.hours.length).toBe(8);
+    f.hours.forEach((h) => expect(typeof h.temp).toBe('number'));
+  });
+
+  it('skips day with null max', () => {
+    const raw = base() as any;
+    raw.daily.temperature_2m_max[2] = null;
+    const f = parseForecast(raw, 0);
+    expect(f.days.length).toBe(5);
+    expect(f.days.map((d) => d.date)).not.toContain('2026-12-24');
+  });
+
+  it('throws on null current temperature', () => {
+    const raw = base() as any;
+    raw.current.temperature_2m = null;
+    expect(() => parseForecast(raw, 0)).toThrow('invalid forecast');
+  });
 });
