@@ -10,6 +10,7 @@ export interface Mascot {
 
 const NS = 'http://www.w3.org/2000/svg';
 const FADE_MS = 400;
+let seq = 0; // module-level: svg ids must be unique across all mascots in the document
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const chance = (p: number) => Math.random() < p;
 
@@ -121,7 +122,6 @@ function behave(svg: SVGSVGElement, mood: Mood, sched: Scheduler): () => void {
 
 export function createMascot(host: HTMLElement): Mascot {
   host.classList.add('mascot-host');
-  let seq = 0;
   let current: Layer | null = null;
   let mood: Mood | null = null;
   const layers = new Set<Layer>();
