@@ -23,6 +23,20 @@ describe('fetchForecast', () => {
   });
 });
 
+describe('timeouts', () => {
+  const signalOf = (f: typeof fetch) => ((f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit | undefined)?.signal;
+  it('fetchForecast passes an abort signal', async () => {
+    const f = fake(true, {});
+    await fetchForecast(city, f).catch(() => {});
+    expect(signalOf(f)).toBeInstanceOf(AbortSignal);
+  });
+  it('searchCities passes an abort signal', async () => {
+    const f = fake(true, {});
+    await searchCities('Rio', f);
+    expect(signalOf(f)).toBeInstanceOf(AbortSignal);
+  });
+});
+
 describe('searchCities', () => {
   it('encodes the query', async () => {
     const f = fake(true, {});

@@ -3,7 +3,6 @@ import type { Forecast } from './types';
 const bad = () => new Error('invalid forecast');
 
 export function parseForecast(raw: unknown, fetchedAt: number): Forecast {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = raw as any;
   const c = r?.current;
   const h = r?.hourly;
