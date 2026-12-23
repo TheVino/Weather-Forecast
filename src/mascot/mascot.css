@@ -1,0 +1,17 @@
+.mascot-host { display: grid; }
+.mascot-host > svg { grid-area: 1 / 1; width: 100%; height: auto; display: block; cursor: crosshair; transition: opacity .4s; }
+.body { animation: bob var(--d, 3s) ease-in-out infinite; }
+.shadow { animation: shad var(--d, 3s) ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes shad { 0%, 100% { transform: scaleX(1); opacity: .18 } 50% { transform: scaleX(.85); opacity: .11 } }
+.eyes, .face { transition: transform .38s cubic-bezier(.3, .7, .3, 1); }
+.eye { transform-box: fill-box; transform-origin: center; transition: transform .08s ease-in; }
+.open, .joy { transition: opacity .12s; }
+.joy { opacity: 0; }
+.eyes.happy .open { opacity: 0; } .eyes.happy .joy { opacity: 1; }
+.mouth { transform-box: fill-box; transform-origin: center top; transition: transform .35s cubic-bezier(.3, .7, .3, 1.3); }
+.rays { animation: spin 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+.glow { animation: pulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .9 } 50% { transform: scale(1.12); opacity: .6 } }
+.star, .zz { transition: opacity .6s; }

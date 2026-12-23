@@ -3,10 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Weather Forecast</title>
+    <title>Nuvenzinha demo</title>
+    <style>
+      body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; background: #f8fafc; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+      .scene { border-radius: 14px; padding: 8px 8px 4px; text-align: center; color: #334155; font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+      .scene.sol { background: linear-gradient(#bfdbfe, #eff6ff); }
+      .scene.nublado { background: linear-gradient(#cbd5e1, #f1f5f9); }
+      .scene.chuva { background: linear-gradient(#64748b, #cbd5e1); color: #f8fafc; }
+      .scene.noite { background: linear-gradient(#0f172a, #312e81); color: #e0e7ff; }
+      .scene .lbl { padding: 4px 0 6px; font-weight: 600; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div class="grid" id="grid"></div>
     <script type="module" src="/src/ui/demo.ts"></script>
   </body>
 </html>

@@ -1,0 +1,67 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Scheduler } from './scheduler';
+import { createMascot } from './mascot';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  (Element.prototype as any).animate = () => ({ onfinish: null });
+});
+afterEach(() => vi.useRealTimers());
+
+describe('Scheduler', () => {
+  it('every fires repeatedly with random delays', () => {
+    const fn = vi.fn();
+    new Scheduler(() => 0.5).every(100, 300, fn);
+    vi.advanceTimersByTime(1000);
+    expect(fn).toHaveBeenCalledTimes(5);
+  });
+
+  it('cancelAll stops everything', () => {
+    const fn = vi.fn();
+    const s = new Scheduler(() => 0.5);
+    s.every(100, 300, fn);
+    s.later(50, 60, fn);
+    s.cancelAll();
+    vi.advanceTimersByTime(10000);
+    expect(fn).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+    s.later(1, 2, fn);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('createMascot', () => {
+  it('setMood cross-fades and cleans up', () => {
+    const host = document.createElement('div');
+    const m = createMascot(host);
+    m.setMood('chuva');
+    m.setMood('sol');
+    vi.advanceTimersByTime(400);
+    expect(host.querySelectorAll('svg').length).toBe(1);
+    expect(m.mood).toBe('sol');
+    m.stop();
+  });
+
+  it('same mood is a no-op', () => {
+    const host = document.createElement('div');
+    const m = createMascot(host);
+    m.setMood('sol');
+    const first = host.querySelector('svg');
+    m.setMood('sol');
+    expect(host.querySelector('svg')).toBe(first);
+    m.stop();
+  });
+
+  it('stop clears timers and DOM', () => {
+    const host = document.createElement('div');
+    const m = createMascot(host);
+    m.setMood('chuva');
+    m.setMood('noite');
+    m.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(host.querySelector('svg')).toBeNull();
+    m.setMood('noite');
+    expect(host.querySelector('svg')).not.toBeNull();
+    m.stop();
+  });
+});
