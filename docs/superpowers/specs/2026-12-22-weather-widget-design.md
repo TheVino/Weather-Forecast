@@ -36,7 +36,7 @@ Two reasons, both equal:
 
 - **Freezing, crashing, or heavy resource use.** The owner used and customised Rainmeter and
   it kept freezing. Stability and low footprint beat every visual feature. Targets: idle RAM
-  under ~80 MB, CPU near 0% when idle, runs for days without restart.
+  under 100 MB (private working set of the whole tree; owner raised it from ~80 MB on 2026-12-23 because WebView2 alone takes about 86 MB), CPU near 0% when idle, runs for days without restart.
 - Breaking after the PC sleeps/hibernates, or showing a blank widget when offline.
 - Any API key or secret in the repo. (The old OpenWeatherMap key leaked via the public repo;
   the owner has already revoked it.)
@@ -125,7 +125,10 @@ faithfully. It defines:
   - chuva: a tear rolls down
   - noite: yawn or doze off with a "z"
 - Eyes follow the mouse cursor while it is over the widget.
-- Only the gentle body bob and the sun rays may loop.
+- ~~Only the gentle body bob and the sun rays may loop.~~ Superseded on 2026-12-23: **nothing
+  loops**. A visible looping animation cost about half a CPU core. Ambient moves (float, glow,
+  rays, stars) share one random slot every 8-18 s; rain falls in showers; blinks, glances and
+  reactions keep their own timers. Rules, measurements and rationale: `docs/performance.md`.
 
 The owner rejected thin stroked mouths ("looks like a low-res line") and an oversized
 sun mouth. v4's sizes are the approved ones.

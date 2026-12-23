@@ -88,8 +88,10 @@ The mascot's life comes from random behaviour, not looping animations:
 - Blink intervals are random, with occasional double blinks. Gaze direction and duration are random, raindrops spawn at random, and stars twinkle at random times.
 - Each mood has its own occasional reaction: sun giggles, cloudy gives a suspicious "hmm", rain lets a tear roll down, night yawns or dozes off.
 - The eyes follow the mouse cursor while it is over the widget.
-- Only the gentle body bob and the sun rays loop.
+- Nothing loops. Ambient moves (a gentle float, the sun's glow and rays, the night stars) share one random slot every 8-18 s, and rain falls in showers with dry pauses.
 - Changing mood cross-fades and cancels every timer of the previous mood. Timers pause while the window is hidden to save CPU.
+
+A looping CSS bob once cost about half a CPU core while the widget was visible. The case study on how that was measured and fixed, and the rules that now keep animation cheap, is in [docs/performance.md](docs/performance.md). Visible CPU per mood is now 10-18% of one core, and close to zero when other windows cover the widget.
 
 Forecast icons are custom SVGs in the same soft style rather than emoji, because emoji render differently across Windows builds.
 
