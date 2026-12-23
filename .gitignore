@@ -7,3 +7,6 @@ benchmark/.venv/
 benchmark/build/
 benchmark/dist/
 *.spec
+
+# graphify output (generated)
+graphify-out/
