@@ -91,9 +91,12 @@ of one core:
 On a 16-thread machine, the current worst case (rain, visible the whole time) is about 1.1% of
 the machine. When other windows cover the widget, the cost is close to zero.
 
+The 1 h gate on the final release build: 54.6 MB private RAM and 0.74% of the machine over the
+last 60 s, down from 4.63%.
+
 ## Related decisions
 
-- **RAM target raised from about 80 MB to under 100 MB.** About 86 MB of the tree is the WebView2
+- **RAM target raised from about 80 MB to under 100 MB.** About 86-90 MB of the tree is the WebView2
   runtime itself: browser, GPU, renderer and utility processes. The Rust shell uses about 4 MB. Any
   WebView-based widget pays that floor, so the target now measures what the project controls. See
   `benchmark/RESULTS.md` for the per-process numbers.
