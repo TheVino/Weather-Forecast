@@ -1,0 +1,29 @@
+.wf-menu {
+  position: fixed; left: 0; top: 0; box-sizing: border-box; width: max-content; padding: 4px; z-index: 10;
+  background: var(--menu-bg); color: var(--menu-fg);
+  border: 1px solid var(--menu-border); border-radius: 10px;
+  font-size: 12px;
+  transition: opacity .12s;
+}
+@starting-style { .wf-menu { opacity: 0; } }
+
+.wf-menu button {
+  display: block; width: 100%; margin: 0; padding: 4px 10px 4px 24px;
+  position: relative; text-align: left; font: inherit; color: inherit;
+  background: none; border: 0; border-radius: 6px; cursor: default;
+}
+.wf-menu button:hover, .wf-menu button:focus-visible { background: var(--menu-hover); }
+.wf-menu button:focus-visible { outline: 1px solid var(--menu-accent); outline-offset: -1px; }
+
+/* check mark drawn with borders */
+.wf-menu [role='menuitemcheckbox'][aria-checked='true']::before {
+  content: ''; position: absolute; left: 9px; top: 7px; width: 4px; height: 8px;
+  border: solid var(--menu-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+.wf-menu-row { display: flex; align-items: center; gap: 2px; padding-left: 24px; }
+.wf-menu-row span { margin-right: auto; padding-right: 8px; }
+.wf-menu .wf-menu-row button { width: auto; padding: 3px 6px; border: 1px solid transparent; }
+.wf-menu .wf-menu-row button[aria-checked='true'] { border-color: var(--menu-accent); }
+
+.wf-menu hr { margin: 3px 6px; border: 0; border-top: 1px solid var(--menu-border); }
