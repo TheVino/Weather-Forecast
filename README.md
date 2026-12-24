@@ -15,11 +15,47 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ## Download
 
-Get the latest `Weather.Forecast_x.y.z_x64-setup.exe` from the [Releases page](https://github.com/TheVino/Weather-Forecast/releases).
+Open the [latest release](https://github.com/TheVino/Weather-Forecast/releases/latest) and download one of these files:
 
-The installer is not code-signed (a signing certificate costs money every year), so Windows SmartScreen may show "Windows protected your PC". Click "More info", then "Run anyway".
+| File | Pick it if |
+|---|---|
+| `Weather.Forecast_x.y.z_x64-setup.exe` | You want a normal install, with a Start menu entry and an uninstaller. Recommended for most people. |
+| `Weather.Forecast_x.y.z_x64-portable.zip` | You prefer not to install anything. Unzip it to any folder and run `weather-forecast.exe`. |
 
-Tested on Windows 11 (WebView2 ships with it). The installed executable is `weather-forecast.exe`.
+Both run the same program. They need Windows 10 or 11 with the WebView2 runtime; Windows 11 already includes it. On the first run the widget asks for your city.
+
+### "Windows protected your PC"
+
+Windows shows this blue screen for every program that has no paid code-signing certificate, and this free project has none. It does not mean a virus was found. Click "More info", then "Run anyway". It usually appears only the first time you open the installer or the portable `weather-forecast.exe`.
+
+### Can I trust the file? (optional)
+
+The code is open, and the release files are built by GitHub's servers from this repository, not on the author's PC. You can check this yourself:
+
+1. **The file is exactly the one published here.** Open PowerShell in the folder where you saved it and run:
+
+   ```powershell
+   Get-FileHash .\Weather.Forecast_1.0.1_x64-setup.exe
+   ```
+
+   Compare the long code it prints with the line for the same file in `SHA256SUMS.txt` on the release page. Upper or lower case does not matter. If one character differs, do not run the file.
+
+2. **GitHub built the file from this code** (for people who use the [GitHub CLI](https://cli.github.com/)):
+
+   ```
+   gh attestation verify Weather.Forecast_1.0.1_x64-setup.exe --repo TheVino/Weather-Forecast
+   ```
+
+   A successful check proves that the file came out of this repository's release workflow and was not changed afterwards.
+
+Both checks work the same way for the `.zip`.
+
+### Removing it
+
+- **Installer:** use "Add or remove programs". The uninstaller also removes the "start with Windows" entry.
+- **Portable:** if you turned on "Iniciar com o Windows" in the tray menu, turn it off first. Then choose "Sair" and delete the folder.
+
+The chosen city and position are stored in `%LOCALAPPDATA%\com.thevino.weatherforecast`. If that folder is still there afterwards, delete it to remove every trace.
 
 ## Build from source
 

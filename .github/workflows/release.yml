@@ -10,6 +10,10 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+      # actions/attest: sign the build provenance with GitHub's OIDC identity.
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,3 +33,25 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Weather Forecast ${{ github.ref_name }}
           releaseDraft: true
+      # Same exe as the installer, zipped for people who prefer not to install,
+      # plus SHA256 sums under the names GitHub gives the assets (spaces become dots).
+      - name: Portable zip and checksums
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          New-Item -ItemType Directory release-assets | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/Weather Forecast_${v}_x64-setup.exe" "release-assets/Weather.Forecast_${v}_x64-setup.exe"
+          Compress-Archive -Path src-tauri/target/release/weather-forecast.exe -DestinationPath "release-assets/Weather.Forecast_${v}_x64-portable.zip"
+          Get-ChildItem release-assets | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+          Get-Content release-assets/SHA256SUMS.txt
+      # Lets anyone check with `gh attestation verify` that GitHub built the files from this repo.
+      - uses: actions/attest@v4
+        with:
+          subject-path: release-assets/*.exe, release-assets/*.zip
+      - name: Upload portable zip and checksums
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          gh release upload '${{ github.ref_name }}' "release-assets/Weather.Forecast_${v}_x64-portable.zip" release-assets/SHA256SUMS.txt --clobber
