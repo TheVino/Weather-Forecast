@@ -1,4 +1,4 @@
-body { margin: 0; padding: 20px; font-family: system-ui, 'Segoe UI', sans-serif; background: var(--settings-bg); color: var(--settings-fg); color-scheme: var(--settings-scheme); }
+body { margin: 0; padding: 20px; font-family: system-ui, 'Segoe UI', sans-serif; background: var(--settings-bg); color: var(--settings-fg); }
 h1 { font-size: 18px; margin: 0 0 6px; }
 #current { font-size: 13px; color: var(--settings-muted); margin-bottom: 10px; min-height: 1em; }
 #q { width: 100%; box-sizing: border-box; padding: 10px 14px; font-size: 15px; border: 1px solid var(--input-border); border-radius: 12px; outline: none; background: var(--input-bg); color: var(--input-fg); }
