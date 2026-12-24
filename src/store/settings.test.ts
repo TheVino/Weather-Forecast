@@ -12,6 +12,7 @@ describe('preferences', () => {
   });
   it('round-trips and falls back on unknown values', () => {
     saveLang('en'); expect(loadLang()).toBe('en');
+    saveLang('pt'); expect(loadLang()).toBe('pt');
     localStorage.setItem('wf.lang', '"fr"'); expect(loadLang()).toBe(defaultLang(navigator.language));
     expect(loadTheme()).toBe('system');
     saveTheme('dark'); expect(loadTheme()).toBe('dark');
