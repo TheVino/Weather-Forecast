@@ -8,13 +8,10 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ## What it does
 
-- Sits on the desktop behind all other windows, without a taskbar entry. It stays visible when you show the desktop with Win+D.
-- Shows current conditions and an hourly forecast for today, then an overview of the next days (icon, max/min, rain chance).
-- A cloud mascot ("Nuvenzinha") reflects the weather with four moods: sun, cloudy, rain and night.
-- Tray icon with: refresh now, change city, lock position, start with Windows, quit.
-- Remembers its position and the chosen city. Position is re-centred on the primary monitor if it ends up off-screen.
-- Refreshes every 15 minutes and again after the PC wakes from sleep. When offline it keeps showing the last cached forecast with the time since the last update.
-- UI language is Portuguese (pt-BR). Units are degrees Celsius, km/h and a 24-hour clock.
+- Lives on the desktop behind your windows and stays there after Win+D. Tray menu: refresh, change city, lock position, start with Windows.
+- Today in detail (temperature, feels-like, wind, rain chance, next 16 hours) and a summary of the next six days. Portuguese (pt-BR) UI.
+- "Nuvenzinha", a cloud mascot with four moods (sun, cloudy, rain, night) that moves at random, never on a loop.
+- Open-Meteo data, no API key or account. Offline, it shows the last forecast.
 
 ## Download
 
@@ -56,7 +53,7 @@ A stability and footprint requirement drove the choice: the widget must not free
 | Python + pywebview | Familiar language, reuses the HTML mascot. Desktop pinning and tray need manual Win32 work; PyInstaller executables are often flagged by antivirus, which is a poor fit for a downloadable release. | Rejected |
 | Electron | Easiest JavaScript-only development, but a much larger memory and installer footprint. | Rejected |
 
-For a like-for-like comparison, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that loads the same built widget page with the same city, bundled with PyInstaller. Both use the WebView2 runtime, so only the host shell differs. Median of 3 validated runs on one machine (Intel Core i9-9900K, Windows 11, WebView2 159.0.4402.78):
+For a like-for-like comparison, `benchmark/` contains a minimal Python + pywebview app (`benchmark/app.py`) that loads the same built widget page with the same city, bundled with PyInstaller. Both use the WebView2 runtime, so only the host shell differs. Median of 3 validated runs on one Windows 11 machine:
 
 | Metric | Tauri (release exe) | Python (PyInstaller onefile) |
 |---|---|---|
