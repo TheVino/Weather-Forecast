@@ -3,7 +3,6 @@ export const EVT_CITY_CHANGED = 'city-changed'
 export const EVT_LOCK_TOGGLED = 'lock-toggled' // payload: boolean
 export const CMD_SYNC_LOCK = 'sync_lock' // args: { locked: boolean }
 export const CMD_OPEN_SETTINGS = 'open_settings'
-export const CMD_SHOW_MENU = 'show_menu' // pops the tray menu at the cursor
 export const CMD_SYNC_PREFS = 'sync_prefs' // args: { lang: Lang; theme: Theme }
 export const CMD_GET_AUTOSTART = 'get_autostart' // returns boolean
 export const CMD_SET_AUTOSTART = 'set_autostart' // args: { enabled: boolean }; returns the real state
