@@ -18,7 +18,7 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ## Download
 
-Get the latest `Weather Forecast_x.y.z_x64-setup.exe` from the [Releases page](https://github.com/TheVino/Weather-Forecast/releases).
+Get the latest `Weather.Forecast_x.y.z_x64-setup.exe` from the [Releases page](https://github.com/TheVino/Weather-Forecast/releases).
 
 The installer is not code-signed (a signing certificate costs money every year), so Windows SmartScreen may show "Windows protected your PC". Click "More info", then "Run anyway".
 
