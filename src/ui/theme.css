@@ -1,92 +1,35 @@
-/* Every colour of the widget, city picker and menu. The two dark blocks must stay identical. */
+/* Every colour of the widget, city picker and menu, once: light-dark(light, dark).
+   color-scheme picks the side; 'light dark' follows the OS. */
 :root {
-  --text: #334155;
-  --text-secondary: #64748b;
+  color-scheme: light dark;
+
+  --text: light-dark(#334155, #e2e8f0);
+  --text-secondary: light-dark(#64748b, #b6c2d4);
   --text-faint: #94a3b8;
-  --stale: #d97706;
-  --panel-from: rgba(255, 255, 255, .82);
-  --panel-to: rgba(226, 232, 244, .72);
-  --panel-border: rgba(255, 255, 255, .7);
-  --panel-shadow: rgba(51, 65, 85, .18);
-  --divider: rgba(100, 116, 139, .18);
+  --stale: light-dark(#d97706, #fbbf24);
+  --panel-from: light-dark(rgba(255, 255, 255, .82), rgba(30, 41, 59, .86));
+  --panel-to: light-dark(rgba(226, 232, 244, .72), rgba(15, 23, 42, .8));
+  --panel-border: light-dark(rgba(255, 255, 255, .7), rgba(148, 163, 184, .25));
+  --panel-shadow: light-dark(rgba(51, 65, 85, .18), rgba(2, 6, 23, .4));
+  --divider: light-dark(rgba(100, 116, 139, .18), rgba(148, 163, 184, .22));
 
-  --settings-scheme: light;
-  --settings-bg: #f4f6fa;
-  --settings-fg: #222;
-  --settings-muted: #667;
-  --input-fg: fieldtext;
-  --input-bg: #fff;
-  --input-border: #d5dae3;
-  --focus-border: #6b9bd8;
-  --button-bg: #fff;
-  --button-border: #e3e7ee;
-  --hover: #e8f0fb;
+  --settings-bg: light-dark(#f4f6fa, #0f172a);
+  --settings-fg: light-dark(#222, #e2e8f0);
+  --settings-muted: light-dark(#667, #94a3b8);
+  --input-fg: light-dark(fieldtext, #e2e8f0);
+  --input-bg: light-dark(#fff, #1e293b);
+  --input-border: light-dark(#d5dae3, #475569);
+  --focus-border: light-dark(#6b9bd8, #8ab4f0);
+  --button-bg: light-dark(#fff, #1e293b);
+  --button-border: light-dark(#e3e7ee, #334155);
+  --hover: light-dark(#e8f0fb, #334155);
 
-  --menu-bg: rgba(255, 255, 255, .96);
-  --menu-fg: #334155;
-  --menu-hover: #e8f0fb;
-  --menu-border: #e3e7ee;
-  --menu-accent: #6b9bd8;
+  --menu-bg: light-dark(rgba(255, 255, 255, .96), rgba(30, 41, 59, .96));
+  --menu-fg: light-dark(#334155, #e2e8f0);
+  --menu-hover: light-dark(#e8f0fb, #334155);
+  --menu-border: light-dark(#e3e7ee, #475569);
+  --menu-accent: light-dark(#6b9bd8, #8ab4f0);
 }
 
-:root[data-theme='dark'] {
-  --text: #e2e8f0;
-  --text-secondary: #b6c2d4;
-  --text-faint: #94a3b8;
-  --stale: #fbbf24;
-  --panel-from: rgba(30, 41, 59, .86);
-  --panel-to: rgba(15, 23, 42, .8);
-  --panel-border: rgba(148, 163, 184, .25);
-  --panel-shadow: rgba(2, 6, 23, .4);
-  --divider: rgba(148, 163, 184, .22);
-
-  --settings-scheme: dark;
-  --settings-bg: #0f172a;
-  --settings-fg: #e2e8f0;
-  --settings-muted: #94a3b8;
-  --input-fg: #e2e8f0;
-  --input-bg: #1e293b;
-  --input-border: #475569;
-  --focus-border: #8ab4f0;
-  --button-bg: #1e293b;
-  --button-border: #334155;
-  --hover: #334155;
-
-  --menu-bg: rgba(30, 41, 59, .96);
-  --menu-fg: #e2e8f0;
-  --menu-hover: #334155;
-  --menu-border: #475569;
-  --menu-accent: #8ab4f0;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --text: #e2e8f0;
-    --text-secondary: #b6c2d4;
-    --text-faint: #94a3b8;
-    --stale: #fbbf24;
-    --panel-from: rgba(30, 41, 59, .86);
-    --panel-to: rgba(15, 23, 42, .8);
-    --panel-border: rgba(148, 163, 184, .25);
-    --panel-shadow: rgba(2, 6, 23, .4);
-    --divider: rgba(148, 163, 184, .22);
-
-    --settings-scheme: dark;
-    --settings-bg: #0f172a;
-    --settings-fg: #e2e8f0;
-    --settings-muted: #94a3b8;
-    --input-fg: #e2e8f0;
-    --input-bg: #1e293b;
-    --input-border: #475569;
-    --focus-border: #8ab4f0;
-    --button-bg: #1e293b;
-    --button-border: #334155;
-    --hover: #334155;
-
-    --menu-bg: rgba(30, 41, 59, .96);
-    --menu-fg: #e2e8f0;
-    --menu-hover: #334155;
-    --menu-border: #475569;
-    --menu-accent: #8ab4f0;
-  }
-}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
