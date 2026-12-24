@@ -6,7 +6,7 @@
 - Themes: System (follows Windows), Light and Dark (Tema / Theme).
 - Right-clicking the widget opens a new menu in the widget's own style: refresh, change city, lock position, start with Windows, language, theme and quit. The tray icon menu has the same items.
 - The city picker follows the chosen language and theme.
-- The installer and uninstaller ask for English or Portuguese (Brazil). This does not set the language of the app.
+- The installer asks for English or Portuguese (Brazil), and the uninstaller uses the same choice. This does not set the language of the app.
 - Fixed: the widget stayed hidden after Win+D once it had been clicked or dragged.
 
 ## 1.0.1
