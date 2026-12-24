@@ -11,7 +11,7 @@ import { TICK_MS, loadForecast, shouldRefresh } from '../app/refresh';
 import { loadLock, loadCity, loadLang, loadTheme, saveLang, saveLock, saveTheme, type Theme } from '../store/settings';
 import { loadCache } from '../store/cache';
 import {
-  CMD_GET_AUTOSTART, CMD_OPEN_SETTINGS, CMD_QUIT, CMD_SET_AUTOSTART, CMD_SYNC_LOCK, CMD_SYNC_PREFS,
+  CMD_GET_AUTOSTART, CMD_OPEN_SETTINGS, CMD_QUIT, CMD_RAISE_WIDGET, CMD_SET_AUTOSTART, CMD_SYNC_LOCK, CMD_SYNC_PREFS,
   EVT_CITY_CHANGED, EVT_LOCK_TOGGLED, EVT_PREFS_CHANGED, EVT_PREF_SET, EVT_REFRESH,
 } from '../events';
 import { setLang, type Lang } from '../i18n';
@@ -118,6 +118,7 @@ window.addEventListener('online', () => void tick(true));
 // Replace WebView2's browser menu (Reload would restart the page) with our own.
 document.addEventListener('contextmenu', async e => {
   e.preventDefault();
+  call(CMD_RAISE_WIDGET); // otherwise windows over the widget cut the menu off
   const autostart = await invoke<boolean>(CMD_GET_AUTOSTART).catch(() => false);
   openMenu(document.body, e.clientX, e.clientY,
     { locked: loadLock(), autostart, lang: loadLang(), theme: loadTheme() }, actions);

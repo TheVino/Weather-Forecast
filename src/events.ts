@@ -6,6 +6,7 @@ export const CMD_OPEN_SETTINGS = 'open_settings'
 export const CMD_SYNC_PREFS = 'sync_prefs' // args: { lang: Lang; theme: Theme }
 export const CMD_GET_AUTOSTART = 'get_autostart' // returns boolean
 export const CMD_SET_AUTOSTART = 'set_autostart' // args: { enabled: boolean }; returns the real state
+export const CMD_RAISE_WIDGET = 'raise_widget' // lifts the widget above other windows until another app is foreground
 export const CMD_QUIT = 'quit_app'
 export const EVT_PREF_SET = 'pref-set' // payload: { lang } or { theme }
 export const EVT_PREFS_CHANGED = 'prefs-changed'
