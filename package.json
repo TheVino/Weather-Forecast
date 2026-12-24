@@ -1,6 +1,6 @@
 {
   "name": "weatherforecast",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Desktop weather widget with an animated mascot (Tauri)",
   "scripts": {
     "dev": "vite",

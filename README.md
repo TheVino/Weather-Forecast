@@ -8,10 +8,15 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ## What it does
 
-- Lives on the desktop behind your windows and stays there after Win+D. Tray menu: refresh, change city, lock position, start with Windows.
-- Today in detail (temperature, feels-like, wind, rain chance, next 16 hours) and a summary of the next six days. Portuguese (pt-BR) UI.
+- Lives on the desktop behind your windows and stays there after Win+D.
+- Today in detail (temperature, feels-like, wind, rain chance, next 16 hours) and a summary of the next six days.
+- In Portuguese (pt-BR) or English. On the first run it is Portuguese if Windows is in Portuguese, otherwise English.
+- Themes: System (follows Windows), Light or Dark.
+- Right-click the widget for its menu: refresh, change city, lock position, start with Windows, language, theme and quit. The tray icon menu has the same items.
 - "Nuvenzinha", a cloud mascot with four moods (sun, cloudy, rain, night) that moves at random, never on a loop.
 - Open-Meteo data, no API key or account. Offline, it shows the last forecast.
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Download
 
@@ -22,7 +27,7 @@ Open the [latest release](https://github.com/TheVino/Weather-Forecast/releases/l
 | `Weather.Forecast_x.y.z_x64-setup.exe` | You want a normal install, with a Start menu entry and an uninstaller. Recommended for most people. |
 | `Weather.Forecast_x.y.z_x64-portable.zip` | You prefer not to install anything. Unzip it to any folder and run `weather-forecast.exe`. |
 
-Both run the same program. They need Windows 10 or 11 with the WebView2 runtime; Windows 11 already includes it. On the first run the widget asks for your city.
+Both run the same program. They need Windows 10 or 11 with the WebView2 runtime; Windows 11 already includes it. The installer and uninstaller ask for English or Portuguese (Brazil); this does not set the language of the widget. On the first run the widget asks for your city.
 
 ### "Windows protected your PC"
 
@@ -35,7 +40,7 @@ The code is open, and the release files are built by GitHub's servers from this 
 1. **The file is exactly the one published here.** Open PowerShell in the folder where you saved it and run:
 
    ```powershell
-   Get-FileHash .\Weather.Forecast_1.0.1_x64-setup.exe
+   Get-FileHash .\Weather.Forecast_1.0.2_x64-setup.exe
    ```
 
    Compare the long code it prints with the line for the same file in `SHA256SUMS.txt` on the release page. Upper or lower case does not matter. If one character differs, do not run the file.
@@ -43,7 +48,7 @@ The code is open, and the release files are built by GitHub's servers from this 
 2. **GitHub built the file from this code** (for people who use the [GitHub CLI](https://cli.github.com/)):
 
    ```
-   gh attestation verify Weather.Forecast_1.0.1_x64-setup.exe --repo TheVino/Weather-Forecast
+   gh attestation verify Weather.Forecast_1.0.2_x64-setup.exe --repo TheVino/Weather-Forecast
    ```
 
    A successful check proves that the file came out of this repository's release workflow and was not changed afterwards.
@@ -53,7 +58,7 @@ Both checks work the same way for the `.zip`.
 ### Removing it
 
 - **Installer:** use "Add or remove programs". The uninstaller also removes the "start with Windows" entry.
-- **Portable:** if you turned on "Iniciar com o Windows" in the tray menu, turn it off first. Then choose "Sair" and delete the folder.
+- **Portable:** if you turned on "Start with Windows" (Iniciar com o Windows) in the menu, turn it off first. Then choose "Quit" (Sair) and delete the folder.
 
 The chosen city and position are stored in `%LOCALAPPDATA%\com.thevino.weatherforecast`. If that folder is still there afterwards, delete it to remove every trace.
 
