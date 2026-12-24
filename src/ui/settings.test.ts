@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { setLang } from '../i18n'
 import { renderResults } from './results'
+import { applySettingsText } from './settings-text'
 import type { City } from '../weather/types'
 
 const c = (name: string): City => ({ name, region: 'Região', country: 'País', lat: 1, lon: 2 })
@@ -31,5 +32,21 @@ describe('renderResults', () => {
     const list = document.createElement('ul')
     renderResults(list, [], () => {})
     expect(list.textContent).toBe('Nenhuma cidade encontrada')
+  })
+})
+
+describe('applySettingsText', () => {
+  afterEach(() => {
+    setLang('pt')
+    localStorage.clear()
+  })
+  it('settings text follows the language', () => {
+    document.body.innerHTML = '<h1></h1><div id="current"></div><input id="q">'
+    localStorage.setItem('wf.city', JSON.stringify({ name: 'Porto', region: '', country: 'PT', lat: 0, lon: 0 }))
+    setLang('en'); applySettingsText(document)
+    expect(document.querySelector('h1')!.textContent).toBe('Choose your city')
+    expect((document.getElementById('q') as HTMLInputElement).placeholder).toBe('Search city')
+    expect(document.getElementById('current')!.textContent).toBe('Current city: Porto')
+    expect(document.documentElement.lang).toBe('en')
   })
 })

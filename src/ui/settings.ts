@@ -1,19 +1,31 @@
 import './theme.css'
 import './settings.css'
-import { emit } from '@tauri-apps/api/event'
+import { emit, listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { searchCities } from '../weather/api'
-import { loadCity, loadLang, saveCity } from '../store/settings'
-import { EVT_CITY_CHANGED } from '../events'
+import { getLang, setLang, t } from '../i18n'
+import { loadLang, loadTheme, saveCity } from '../store/settings'
+import { EVT_CITY_CHANGED, EVT_PREFS_CHANGED } from '../events'
 import { renderResults } from './results'
+import { applySettingsText } from './settings-text'
+import { applyTheme } from './theme'
 
-const current = document.getElementById('current')!
 const input = document.getElementById('q') as HTMLInputElement
 const list = document.getElementById('results')!
 
-function showCurrent(): void {
-  const c = loadCity()
-  current.textContent = c ? `Cidade atual: ${c.name}` : ''
+// Redraws what the list shows now, so a language change reaches its empty/offline text.
+let redraw = (): void => {}
+
+function show(draw: () => void): void {
+  redraw = draw
+  draw()
+}
+
+function usePrefs(): void {
+  setLang(loadLang())
+  applyTheme(loadTheme())
+  applySettingsText(document)
+  redraw()
 }
 
 let timer: number | undefined
@@ -25,16 +37,18 @@ input.addEventListener('input', () => {
   const mine = ++seq
   timer = window.setTimeout(async () => {
     try {
-      const cities = await searchCities(q, loadLang())
+      const cities = await searchCities(q, getLang())
       if (mine !== seq) return // a newer query superseded this one
-      if (q.length < 2) return list.replaceChildren()
-      renderResults(list, cities, async (city) => {
-        saveCity(city)
-        await emit(EVT_CITY_CHANGED)
-        await getCurrentWindow().close()
-      })
+      if (q.length < 2) return show(() => list.replaceChildren())
+      show(() =>
+        renderResults(list, cities, async (city) => {
+          saveCity(city)
+          await emit(EVT_CITY_CHANGED)
+          await getCurrentWindow().close()
+        }),
+      )
     } catch {
-      if (mine === seq) list.textContent = 'Sem conexão. Tente de novo.'
+      if (mine === seq) show(() => (list.textContent = t('setOffline')))
     }
   }, 300)
 })
@@ -44,5 +58,6 @@ document.addEventListener('contextmenu', (e) => {
   if (e.target !== input) e.preventDefault()
 })
 
-showCurrent()
+usePrefs()
+void listen(EVT_PREFS_CHANGED, usePrefs)
 input.focus()
