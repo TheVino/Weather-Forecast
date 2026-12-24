@@ -1,8 +1,8 @@
-body { margin: 0; padding: 20px; font-family: system-ui, 'Segoe UI', sans-serif; background: #f4f6fa; color: #222; }
+body { margin: 0; padding: 20px; font-family: system-ui, 'Segoe UI', sans-serif; background: var(--settings-bg); color: var(--settings-fg); color-scheme: var(--settings-scheme); }
 h1 { font-size: 18px; margin: 0 0 6px; }
-#current { font-size: 13px; color: #667; margin-bottom: 10px; min-height: 1em; }
-#q { width: 100%; box-sizing: border-box; padding: 10px 14px; font-size: 15px; border: 1px solid #d5dae3; border-radius: 12px; outline: none; background: #fff; }
-#q:focus { border-color: #6b9bd8; }
-#results { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; color: #667; }
-#results button { width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 4px; font: inherit; color: #222; background: #fff; border: 1px solid #e3e7ee; border-radius: 10px; cursor: pointer; }
-#results button:hover, #results button:focus { background: #e8f0fb; border-color: #6b9bd8; outline: none; }
+#current { font-size: 13px; color: var(--settings-muted); margin-bottom: 10px; min-height: 1em; }
+#q { width: 100%; box-sizing: border-box; padding: 10px 14px; font-size: 15px; border: 1px solid var(--input-border); border-radius: 12px; outline: none; background: var(--input-bg); color: var(--input-fg); }
+#q:focus { border-color: var(--focus-border); }
+#results { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; color: var(--settings-muted); }
+#results button { width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 4px; font: inherit; color: var(--settings-fg); background: var(--button-bg); border: 1px solid var(--button-border); border-radius: 10px; cursor: pointer; }
+#results button:hover, #results button:focus { background: var(--hover); border-color: var(--focus-border); outline: none; }

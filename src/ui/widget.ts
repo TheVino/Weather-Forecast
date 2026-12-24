@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import './theme.css';
 import '../mascot/mascot.css';
 import './widget.css';
 import { createMascot } from '../mascot/mascot';
