@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
+import { setLang } from '../i18n';
 import { renderWidget } from './render';
 import type { City, Forecast } from '../weather/types';
 
@@ -27,6 +28,17 @@ const render = (view: Partial<Parameters<typeof renderWidget>[1]> = {}) => {
 };
 
 describe('renderWidget', () => {
+  afterEach(() => setLang('pt'));
+
+  it('renders in english, including empty and offline messages', () => {
+    setLang('en');
+    const text = render().textContent!.replace(/\u00a0/g, ' '); // meta() joins words with NBSP
+    expect(text).toContain('Feels like 27°');
+    expect(text).toContain('High 30° Low 22°');
+    expect(render({ city: null }).textContent).toBe('Choose a city from the tray icon');
+    expect(render({ forecast: null }).textContent).toBe('No connection. Retrying...');
+  });
+
   it('renders 8 hour slots and 6 days', () => {
     const root = render();
     expect(root.querySelectorAll('.hour')).toHaveLength(8);

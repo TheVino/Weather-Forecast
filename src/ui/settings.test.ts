@@ -1,10 +1,18 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { setLang } from '../i18n'
 import { renderResults } from './results'
 import type { City } from '../weather/types'
 
 const c = (name: string): City => ({ name, region: 'Região', country: 'País', lat: 1, lon: 2 })
 
 describe('renderResults', () => {
+  afterEach(() => setLang('pt'))
+  it('empty message in english', () => {
+    setLang('en')
+    const list = document.createElement('ul')
+    renderResults(list, [], () => {})
+    expect(list.textContent).toBe('No city found')
+  })
   it('renders results as text', () => {
     const list = document.createElement('ul')
     renderResults(list, [c('<b>x</b>')], () => {})

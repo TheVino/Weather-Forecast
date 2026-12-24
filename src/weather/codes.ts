@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { IconId, Mood } from './types';
 
 const between = (n: number, a: number, b: number) => n >= a && n <= b;
@@ -20,16 +21,16 @@ export function iconFor(code: number, isDay: boolean): IconId {
 }
 
 export function describe(code: number): string {
-  if (code === 0) return 'Céu limpo';
-  if (code === 1) return 'Poucas nuvens';
-  if (code === 2) return 'Parcialmente nublado';
-  if (code === 45 || code === 48) return 'Neblina';
-  if (between(code, 51, 57)) return 'Garoa';
-  if (between(code, 61, 65)) return 'Chuva';
-  if (code === 66 || code === 67) return 'Chuva congelante';
-  if (between(code, 80, 82)) return 'Pancadas de chuva';
-  if (code === 95) return 'Trovoadas';
-  if (between(code, 96, 99)) return 'Trovoadas com granizo';
-  if (between(code, 71, 77) || between(code, 85, 86)) return 'Neve';
-  return 'Nublado';
+  if (code === 0) return t('wxClear');
+  if (code === 1) return t('wxFew');
+  if (code === 2) return t('wxPartly');
+  if (code === 45 || code === 48) return t('wxFog');
+  if (between(code, 51, 57)) return t('wxDrizzle');
+  if (between(code, 61, 65)) return t('wxRain');
+  if (code === 66 || code === 67) return t('wxFreezing');
+  if (between(code, 80, 82)) return t('wxShowers');
+  if (code === 95) return t('wxStorm');
+  if (between(code, 96, 99)) return t('wxHail');
+  if (between(code, 71, 77) || between(code, 85, 86)) return t('wxSnow');
+  return t('wxCloudy');
 }

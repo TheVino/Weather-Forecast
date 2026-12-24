@@ -2,7 +2,7 @@ import './settings.css'
 import { emit } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { searchCities } from '../weather/api'
-import { loadCity, saveCity } from '../store/settings'
+import { loadCity, loadLang, saveCity } from '../store/settings'
 import { EVT_CITY_CHANGED } from '../events'
 import { renderResults } from './results'
 
@@ -24,7 +24,7 @@ input.addEventListener('input', () => {
   const mine = ++seq
   timer = window.setTimeout(async () => {
     try {
-      const cities = await searchCities(q)
+      const cities = await searchCities(q, loadLang())
       if (mine !== seq) return // a newer query superseded this one
       if (q.length < 2) return list.replaceChildren()
       renderResults(list, cities, async (city) => {

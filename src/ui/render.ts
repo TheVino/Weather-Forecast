@@ -2,6 +2,7 @@ import type { City, Forecast } from '../weather/types';
 import { describe, iconFor } from '../weather/codes';
 import { hourLabel, rainLabel, relativeUpdated, tempLabel, weekdayLabel } from '../app/format';
 import { iconSvg } from './icons';
+import { t } from '../i18n';
 
 export interface WidgetView { city: City | null; forecast: Forecast | null; stale: boolean; now: number }
 
@@ -27,16 +28,16 @@ function message(root: HTMLElement, text: string): void {
 
 export function renderWidget(root: HTMLElement, { city, forecast: f, stale, now }: WidgetView): void {
   root.replaceChildren();
-  if (!city) return message(root, 'Escolha uma cidade no ícone da bandeja');
-  if (!f) return message(root, 'Sem conexão. Tentando de novo...');
+  if (!city) return message(root, t('noCity'));
+  if (!f) return message(root, t('offline'));
 
   const c = f.current;
   const info = el('div', 'wf-info', undefined, root);
   el('div', 'wf-temp', tempLabel(c.temp), info);
   el('div', 'wf-desc', describe(c.code), info);
   el('div', 'wf-city', city.name, info);
-  el('div', 'wf-meta', meta(`Sensação ${tempLabel(c.feelsLike)}`, `Umidade ${c.humidity}%`, `Vento ${Math.round(c.wind)} km/h`), info);
-  el('div', 'wf-meta', meta(`Máx ${tempLabel(f.today.max)} Mín ${tempLabel(f.today.min)}`, `Chuva ${rainLabel(f.today.rainChance)}`), info);
+  el('div', 'wf-meta', meta(t('feelsLike', { t: tempLabel(c.feelsLike) }), t('humidity', { n: c.humidity }), t('wind', { n: Math.round(c.wind) })), info);
+  el('div', 'wf-meta', meta(t('highLow', { max: tempLabel(f.today.max), min: tempLabel(f.today.min) }), t('rain', { p: rainLabel(f.today.rainChance) })), info);
   el('div', stale ? 'wf-upd wf-stale' : 'wf-upd', relativeUpdated(f.fetchedAt, now), info);
 
   const hours = el('div', 'wf-hours', undefined, root);

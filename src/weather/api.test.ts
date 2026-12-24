@@ -32,7 +32,7 @@ describe('timeouts', () => {
   });
   it('searchCities passes an abort signal', async () => {
     const f = fake(true, {});
-    await searchCities('Rio', f);
+    await searchCities('Rio', 'pt', f);
     expect(signalOf(f)).toBeInstanceOf(AbortSignal);
   });
 });
@@ -40,26 +40,33 @@ describe('timeouts', () => {
 describe('searchCities', () => {
   it('encodes the query', async () => {
     const f = fake(true, {});
-    await searchCities('São Paulo', f);
+    await searchCities('São Paulo', 'pt', f);
     const url = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
     expect(url).toContain('name=S%C3%A3o%20Paulo');
     expect(url).toContain('count=8');
     expect(url).toContain('language=pt');
   });
 
+  it('search language follows the argument', async () => {
+    const f = fake(true, {});
+    await searchCities('Porto', 'en', f);
+    const url = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
+    expect(url).toContain('language=en');
+  });
+
   it('short query skips fetch', async () => {
     const f = fake(true, {});
-    expect(await searchCities(' a ', f)).toEqual([]);
+    expect(await searchCities(' a ', 'pt', f)).toEqual([]);
     expect(f).not.toHaveBeenCalled();
   });
 
   it('maps fields', async () => {
     const f = fake(true, { results: [{ name: 'Rio de Janeiro', admin1: 'Rio de Janeiro', country: 'Brasil', latitude: -22.9, longitude: -43.2 }] });
-    expect(await searchCities('rio', f)).toEqual([{ name: 'Rio de Janeiro', region: 'Rio de Janeiro', country: 'Brasil', lat: -22.9, lon: -43.2 }]);
-    expect(await searchCities('rio', fake(true, {}))).toEqual([]);
+    expect(await searchCities('rio', 'pt', f)).toEqual([{ name: 'Rio de Janeiro', region: 'Rio de Janeiro', country: 'Brasil', lat: -22.9, lon: -43.2 }]);
+    expect(await searchCities('rio', 'pt', fake(true, {}))).toEqual([]);
   });
 
   it('rejects on HTTP error', async () => {
-    await expect(searchCities('rio', fake(false))).rejects.toThrow();
+    await expect(searchCities('rio', 'pt', fake(false))).rejects.toThrow();
   });
 });
