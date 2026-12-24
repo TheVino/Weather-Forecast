@@ -4,6 +4,7 @@
 
 - The app is available in Portuguese (pt-BR) and English. Switch from the right-click menu or the tray icon (Idioma / Language). On the first run it is Portuguese if Windows is in Portuguese, otherwise English.
 - Themes: System (follows Windows), Light and Dark (Tema / Theme).
+- If you are updating, the language and theme follow Windows until you pick them in the menu, and choosing Light keeps the old look.
 - Right-clicking the widget opens a new menu in the widget's own style: refresh, change city, lock position, start with Windows, language, theme and quit. The tray icon menu has the same items.
 - The city picker follows the chosen language and theme.
 - The installer asks for English or Portuguese (Brazil), and the uninstaller uses the same choice. This does not set the language of the app.

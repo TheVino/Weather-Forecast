@@ -50,6 +50,9 @@ fn apply_prefs(app: &AppHandle, lang: Option<&str>, theme: Option<&str>) {
     for (item, l) in tray.langs.iter().zip(LANGS) {
       let _ = item.set_checked(l == lang);
     }
+    if let Some(w) = app.get_webview_window("settings") {
+      let _ = w.set_title(label(lang, "settings_title"));
+    }
   }
   if let Some(theme) = THEMES.into_iter().find(|t| Some(*t) == theme) {
     for (item, t) in tray.themes.iter().zip(THEMES) {
