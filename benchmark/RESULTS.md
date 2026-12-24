@@ -2,11 +2,9 @@
 
 Date: 2026-12-23
 
-## Machine
+## Environment
 
-- CPU: Intel Core i9-9900K @ 3.60 GHz (8 cores / 16 threads)
-- RAM: 23.9 GB
-- OS: Windows 11 Home, build 26300 (10.0.26300)
+- OS: Windows 11
 - WebView2 runtime: 159.0.4402.78
 
 ## What is compared

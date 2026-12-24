@@ -15,7 +15,7 @@ cloudy mascot on screen, gave:
 | Metric | Result | Target |
 |---|---|---|
 | RAM, private working set of the whole tree | 56.6 MB | under 100 MB |
-| CPU, last 60 s | 4.63% of the machine (16 threads), about 0.74 of one core | near 0% |
+| CPU, last 60 s | about 0.74 of one core | near 0% |
 
 RAM passed. CPU did not: a widget that nobody is looking at was using three quarters of a core.
 
@@ -88,8 +88,7 @@ of one core:
 | noite | not measured | 26.6 | 12.6 |
 | chuva | not measured | 30.7 | 17.8 |
 
-On a 16-thread machine, the current worst case (rain, visible the whole time) is about 1.1% of
-the machine. When other windows cover the widget, the cost is close to zero.
+The current worst case (rain, visible the whole time) is about 18% of one core. When other windows cover the widget, the cost is close to zero.
 
 The 1 h gate on the final release build: 54.6 MB private RAM and 0.74% of the machine over the
 last 60 s, down from 4.63%.
