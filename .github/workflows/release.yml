@@ -42,7 +42,9 @@ jobs:
           New-Item -ItemType Directory release-assets | Out-Null
           Copy-Item "src-tauri/target/release/bundle/nsis/Weather Forecast_${v}_x64-setup.exe" "release-assets/Weather.Forecast_${v}_x64-setup.exe"
           Compress-Archive -Path src-tauri/target/release/weather-forecast.exe -DestinationPath "release-assets/Weather.Forecast_${v}_x64-portable.zip"
-          Get-ChildItem release-assets | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+          # LF line endings, so `sha256sum -c SHA256SUMS.txt` also works on Linux and macOS.
+          $sums = Get-ChildItem release-assets | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          [IO.File]::WriteAllText("$PWD/release-assets/SHA256SUMS.txt", ($sums -join "`n") + "`n")
           Get-Content release-assets/SHA256SUMS.txt
       # Lets anyone check with `gh attestation verify` that GitHub built the files from this repo.
       - uses: actions/attest@v4
