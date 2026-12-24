@@ -27,7 +27,7 @@ Open the [latest release](https://github.com/TheVino/Weather-Forecast/releases/l
 | `Weather.Forecast_x.y.z_x64-setup.exe` | You want a normal install, with a Start menu entry and an uninstaller. Recommended for most people. |
 | `Weather.Forecast_x.y.z_x64-portable.zip` | You prefer not to install anything. Unzip it to any folder and run `weather-forecast.exe`. |
 
-Both run the same program. They need Windows 10 or 11 with the WebView2 runtime; Windows 11 already includes it. The installer and uninstaller ask for English or Portuguese (Brazil); this does not set the language of the widget. On the first run the widget asks for your city.
+Both run the same program. They need Windows 10 or 11 with the WebView2 runtime; Windows 11 already includes it. The installer asks for English or Portuguese (Brazil), and the uninstaller uses the same choice; this does not set the language of the widget. On the first run the widget asks for your city.
 
 ### "Windows protected your PC"
 
@@ -60,7 +60,7 @@ Both checks work the same way for the `.zip`.
 - **Installer:** use "Add or remove programs". The uninstaller also removes the "start with Windows" entry.
 - **Portable:** if you turned on "Start with Windows" (Iniciar com o Windows) in the menu, turn it off first. Then choose "Quit" (Sair) and delete the folder.
 
-The chosen city and position are stored in `%LOCALAPPDATA%\com.thevino.weatherforecast`. If that folder is still there afterwards, delete it to remove every trace.
+Your city and settings are stored in `%LOCALAPPDATA%\com.thevino.weatherforecast`, and the widget position in `%APPDATA%\com.thevino.weatherforecast`. If those folders are still there afterwards, delete them.
 
 ## Build from source
 
