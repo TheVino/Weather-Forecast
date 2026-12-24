@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLang } from '../i18n';
 import { describe as describeCode, iconFor, moodFor } from './codes';
 
 describe('moodFor', () => {
@@ -22,6 +23,14 @@ describe('iconFor', () => {
 });
 
 describe('describe', () => {
+  afterEach(() => setLang('pt'));
+
+  it('describe in english', () => {
+    setLang('en');
+    expect(describeCode(0)).toBe('Clear sky');
+    expect(describeCode(81)).toBe('Rain showers');
+  });
+
   it.each([[0, 'Céu limpo'], [3, 'Nublado'], [61, 'Chuva'], [95, 'Trovoadas'], [999, 'Nublado']])(
     'code %i -> %s', (code, text) => {
       expect(describeCode(code)).toBe(text);

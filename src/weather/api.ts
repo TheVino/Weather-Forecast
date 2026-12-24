@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n';
 import { parseForecast } from './parse';
 import type { City, Forecast } from './types';
 
@@ -18,10 +19,10 @@ export async function fetchForecast(city: City, fetchFn: typeof fetch = fetch): 
   return parseForecast(await res.json(), Date.now());
 }
 
-export async function searchCities(query: string, fetchFn: typeof fetch = fetch): Promise<City[]> {
+export async function searchCities(query: string, lang: Lang, fetchFn: typeof fetch = fetch): Promise<City[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const res = await fetchFn(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetchFn(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${lang}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`search http ${res.status}`);
   const data = await res.json();
   return (data.results ?? []).map((r: any): City => ({

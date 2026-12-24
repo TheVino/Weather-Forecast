@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLang } from '../i18n';
 import { tempLabel, rainLabel, hourLabel, weekdayLabel, relativeUpdated } from './format';
 
 describe('format', () => {
+  afterEach(() => setLang('pt'));
+
+  it('english labels', () => {
+    setLang('en');
+    const now = 1e12, s = 1000, h = 3600 * s;
+    expect(weekdayLabel('2026-12-23')).toBe('Wed');
+    expect(relativeUpdated(now - 30 * s, now)).toBe('updated just now');
+    expect(relativeUpdated(now - 2 * h, now)).toBe('updated 2 h ago');
+    expect(relativeUpdated(now - 26 * h, now)).toBe('updated 1 day ago');
+  });
   it('tempLabel', () => {
     expect(tempLabel(24.6)).toBe('25°');
     expect(tempLabel(-0.2)).toBe('0°');
