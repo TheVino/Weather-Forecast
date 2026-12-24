@@ -77,6 +77,9 @@ fn apply_autostart(app: &AppHandle, enabled: bool) -> bool {
 /// WebView2 renderer). Build it from its config on demand, or focus the existing one.
 /// Callers must not be a sync command or a menu handler: window creation can deadlock there.
 fn show_settings(app: &AppHandle) {
+  if let Some(w) = app.get_webview_window("widget") {
+    desktop::end_menu_lift(&w);
+  }
   let title = label(*app.state::<Tray>().lang.lock().unwrap(), "settings_title");
   if let Some(w) = app.get_webview_window("settings") {
     let _ = w.set_title(title);
@@ -113,6 +116,12 @@ fn get_autostart(app: AppHandle) -> bool {
 #[tauri::command]
 fn set_autostart(app: AppHandle, enabled: bool) -> bool {
   apply_autostart(&app, enabled)
+}
+
+/// The widget sits under other windows; lift it so its right-click menu is not cut off.
+#[tauri::command]
+fn raise_widget(window: tauri::WebviewWindow) {
+  desktop::lift_for_menu(&window);
 }
 
 #[tauri::command]
@@ -157,7 +166,7 @@ pub fn run() {
         .with_denylist(&["settings"])
         .build(),
     )
-    .invoke_handler(tauri::generate_handler![sync_lock, open_settings, sync_prefs, get_autostart, set_autostart, quit_app])
+    .invoke_handler(tauri::generate_handler![sync_lock, open_settings, sync_prefs, get_autostart, set_autostart, raise_widget, quit_app])
     .on_window_event(|window, event| {
       // Alt+F4 / Alt+Space Close must not destroy the widget. Quit uses app.exit(0), which skips this.
       if window.label() == "widget" {

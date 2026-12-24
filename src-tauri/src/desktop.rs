@@ -2,6 +2,7 @@
 //! (foreground class Progman/WorkerW). While the desktop is foreground, lift the
 //! widget to topmost; drop it back to bottom as soon as anything else is foreground.
 //! Never focuses a window.
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::{thread, time::Duration};
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::HWND;
@@ -49,9 +50,45 @@ fn desktop_is_foreground() -> Option<bool> {
   ))
 }
 
+/// Shared with the menu commands: the watcher must know the widget was raised for the menu,
+/// or it would never drop it back once another app takes the foreground.
+static ON_TOP: AtomicBool = AtomicBool::new(false);
+/// True only when the menu, not the desktop, raised the widget.
+static MENU_LIFT: AtomicBool = AtomicBool::new(false);
+
+fn raise(w: &WebviewWindow) {
+  let _ = w.set_always_on_bottom(false);
+  let _ = w.set_always_on_top(true);
+  raise_topmost(w);
+}
+
+fn lower(w: &WebviewWindow) {
+  ON_TOP.store(false, Ordering::Relaxed);
+  MENU_LIFT.store(false, Ordering::Relaxed);
+  let _ = w.set_always_on_top(false);
+  let _ = w.set_always_on_bottom(true);
+}
+
+/// Put the widget above every window while its menu is open; the watcher drops it once
+/// another app takes the foreground.
+pub fn lift_for_menu(w: &WebviewWindow) {
+  if !ON_TOP.swap(true, Ordering::Relaxed) {
+    MENU_LIFT.store(true, Ordering::Relaxed);
+  }
+  raise(w);
+}
+
+/// The city picker is our own window, so the watcher keeps the state: drop a menu lift here,
+/// or the topmost widget would cover the picker. A lift for the desktop stays.
+pub fn end_menu_lift(w: &WebviewWindow) {
+  if MENU_LIFT.load(Ordering::Relaxed) {
+    lower(w);
+  }
+}
+
 pub fn start(app: AppHandle) {
   thread::spawn(move || {
-    let mut on_top = false;
+    let mut was_desktop = false;
     loop {
       thread::sleep(Duration::from_millis(500));
       let Some(w) = app.get_webview_window("widget") else { continue };
@@ -62,18 +99,20 @@ pub fn start(app: AppHandle) {
       if !w.is_visible().unwrap_or(true) {
         let _ = w.show();
       }
-      let Some(want) = desktop_is_foreground() else { continue };
-      if want != on_top {
-        on_top = want;
-        if want {
-          let _ = w.set_always_on_bottom(false);
-          let _ = w.set_always_on_top(true);
-          raise_topmost(&w);
-        } else {
-          let _ = w.set_always_on_top(false);
-          let _ = w.set_always_on_bottom(true);
-        }
+      let Some(desktop) = desktop_is_foreground() else {
+        was_desktop = false;
+        continue;
+      };
+      // Raise again each time the desktop comes to the front: Win+D right after a menu lift
+      // finds ON_TOP already true.
+      if desktop && (!was_desktop || !ON_TOP.load(Ordering::Relaxed)) {
+        ON_TOP.store(true, Ordering::Relaxed);
+        MENU_LIFT.store(false, Ordering::Relaxed);
+        raise(&w);
+      } else if !desktop && ON_TOP.load(Ordering::Relaxed) {
+        lower(&w);
       }
+      was_desktop = desktop;
     }
   });
 }
