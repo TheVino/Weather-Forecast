@@ -1,6 +1,6 @@
 [package]
 name = "weather-forecast"
-version = "0.1.0"
+version = "1.0.0"
 description = "Desktop weather widget with an animated mascot"
 authors = ["TheVino"]
 license = ""
