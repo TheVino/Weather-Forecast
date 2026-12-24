@@ -4,7 +4,7 @@ A Windows desktop weather widget with an animated cloud mascot. Built with Tauri
 
 ![Demo of the four mascot moods](docs/images/demo.gif)
 
-![The widget on the desktop](docs/images/widget.png)
+![The widget on the desktop, light theme in Portuguese](docs/images/widget.png) ![The widget in the dark theme, in English](docs/images/widget-dark.png)
 
 ## What it does
 
