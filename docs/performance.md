@@ -101,6 +101,8 @@ last 60 s, down from 4.63%.
   `benchmark/RESULTS.md` for the per-process numbers.
 - **Like-for-like benchmark.** The Python comparison app (`benchmark/app.py`) loads the same
   `dist/index.html` with the same city, so both apps draw the same widget.
+- **Menu and themes add no idle repaint.** The widget menu has one 0.12 s fade-in when it opens, and
+  themes are plain CSS variables. Neither animates afterwards.
 
 ## How to reproduce
 
